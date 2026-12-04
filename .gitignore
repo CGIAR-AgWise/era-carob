@@ -27,3 +27,6 @@ other/
 
 # Pinned source archives and local model candidates
 downloaded_data/
+
+# Climate toolkit fetch cache (large, regenerable)
+outputs/cache/

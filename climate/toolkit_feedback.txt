@@ -1,0 +1,95 @@
+CLIMATE DATA TOOLKIT - USER FEEDBACK
+====================================
+Toolkit: climate-toolkit 0.1.0 (PyPI), plus the Session 1 and Session 2 course notebooks
+Use case: adding season-matched climate (planting date to harvest date) to the
+          ERA x Carob agronomy dataset, which has thousands of sites with a different
+          season at each one
+Setup:    Windows 11, Python 3.12, installed locally with uv; NASA POWER source
+          (Earth Engine not yet set up)
+
+
+WHAT WAS EASY
+-------------
+- Installing was quick and painless (one pip/uv install, no errors).
+- NASA POWER works with no account or login, so I could test straight away.
+- fetch_climate_data is simple to use: give it a point and dates, get back a clean
+  daily table.
+- evaluate_hazards accepts exact season start and end dates. That suited our data
+  well, since every trial has its own planting and harvest dates.
+- The progress messages and the local cache made re-running cheap.
+- The toolkit's season totals matched the ones I calculated myself from the same
+  data, which gave confidence in the basics.
+
+
+WHAT WAS HARD
+-------------
+- Many sites, each with its own dates. The multi-site fetch applies one date range
+  to every site. Our sites span different years, so I had to loop over the sites
+  one at a time and cut out each season myself. A date range per site (columns in
+  the sites CSV) would have saved a lot of work.
+
+- Hazards are slow at scale. Each evaluate_hazards call downloads the climate data
+  again (about 17 seconds per call), even though I had already fetched the same
+  data. There is no way to pass in data you already have. For thousands of
+  seasons this would take days.
+
+- Only 7 crops (beans, cassava, groundnuts, maize, millet, rice, sorghum) are
+  supported for hazards. Our data has many more crops (wheat, soybean, potato,
+  cowpea and others), and those simply get no hazard results.
+
+- The hazard output was hard to read. A crop run returns about 55 fields, around
+  half of them livestock (THI) and human heat-stress (humidex) values I didn't ask
+  for, and there is no option to switch them off.
+
+- Finding out what the functions accept meant reading the source code. The course
+  notebooks show one location at a time; how to do several sites with different
+  dates, or which crops hazards support, was only discoverable in the docstrings
+  and code.
+
+
+ISSUES I RAN INTO
+-----------------
+1. Dataset naming confused me. The source called "agera_5" actually loads
+   ERA5-Land daily data (ECMWF/ERA5_LAND/DAILY_AGGR), but the notebooks and
+   messages call it "AgERA5", which is a different Copernicus product. I wasn't
+   sure which one to cite.
+
+2. Water-stress numbers I couldn't reconcile. For maize at Nairobi (15 Mar to
+   20 Jul 2019, NASA POWER), the crop water requirement came out at about 1,135 mm.
+   Recalculating with the method the toolkit says it uses (Hargreaves ET0 with the
+   FAO-56 crop factors) on the same data gives about 615 mm. Because of this, the
+   water-satisfaction index (WRSI) and water-stress day counts look much drier
+   than expected. It may be something I'm misunderstanding; a note in the output
+   explaining the calculation would help.
+
+3. Stress ratings are labelled provisional only deep in the output. Ratings such
+   as "extreme_stress" appear with no caveat, while a note buried in the
+   methodology block says the thresholds are "starter thresholds, not
+   peer-reviewed". I only found that by digging.
+
+4. Stray cache folder. evaluate_hazards writes a cache into ./outputs/cache in
+   whatever folder you run it from, and has no option to change it. This left
+   untracked files in our git repository.
+
+5. Notebook problems:
+   - Session 2 has someone's Google Cloud project ID hardcoded, and the saved
+     output shows a permission error (403).
+   - Session 1 tells you to "set RUN_EARTH_ENGINE = True", but there is no such
+     variable in the notebook.
+   - Session 2 still has placeholders ("about X mm ... only Y"), and a plot is
+     titled 2050 while the data is for 2060.
+
+6. Unclear variables: both "rainfall" and "precipitation" are listed as
+   variables, and it's not clear whether they mean the same thing.
+
+7. Noisy warnings: every statistics call prints "Redefining 'percent'/'year'"
+   warnings from the pint library.
+
+
+WOULD HAVE HELPED MOST
+----------------------
+- A date range per site in the multi-site fetch.
+- A way to pass climate data I've already fetched into evaluate_hazards, or a
+  batch version that takes a table of sites, crops and seasons.
+- Clear dataset names, and a short note in the output on how each hazard
+  is calculated.

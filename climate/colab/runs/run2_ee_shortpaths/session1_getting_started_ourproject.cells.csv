@@ -1,0 +1,12 @@
+cell,first_line,status,seconds,error
+3,%pip install -q climate-toolkit,ok,15.4,
+4,# Import the toolkit and list the key modules,ok,0.0,
+6,from datetime import date,ok,4.3,
+7,# Plot the dataset that we just extracted,ok,1.4,
+9,# Import libraries,ok,0.2,
+10,"# Replace your Google Cloud project ID, then run this cell",ok,0.0,
+11,# Authenticate ee,ok,5.9,
+13,test_data = ct.fetch_climate_data(,ok,8.0,
+15,import pandas as pd,ok,193.6,
+16,"# Yearly summary per point, then plot",ok,0.0,
+17,import matplotlib.pyplot as plt,ok,0.5,

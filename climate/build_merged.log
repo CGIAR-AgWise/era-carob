@@ -1,0 +1,66 @@
+
+Attaching package: 'dplyr'
+
+The following objects are masked from 'package:stats':
+
+    filter, lag
+
+The following objects are masked from 'package:base':
+
+    intersect, setdiff, setequal, union
+
+
+Attaching package: 'arrow'
+
+The following object is masked from 'package:s3fs':
+
+    S3FileSystem
+
+The following object is masked from 'package:utils':
+
+    timestamp
+
+Warning messages:
+1: package 'tidyr' was built under R version 4.4.2 
+2: package 's3fs' was built under R version 4.4.2 
+3: package 'arrow' was built under R version 4.4.3 
+4: package 'jsonlite' was built under R version 4.4.3 
+5: In eval(ei, envir) : NAs introduced by coercion
+=== Task 1: ERA vs Carob duplicate check ===
+Total ERA studies:        1517 
+Already in Carob:         21 
+Not yet in Carob:         1496 
+
+--- Studies already in Carob (ERA dataset_id | journal DOI | Carob ID) ---
+   dataset_id                         uri                      carob_id
+1      AG0065     10.3389/fpls.2016.01435        doi_10.7910_DVN_AMAZXA
+2      AN0132   10.1017/S0014479715000265        doi_10.7910_DVN_QLJUY7
+3      CJ0026   10.1017/S1742170517000606        doi_10.7910_DVN_RSGLGB
+4      CJ0026   10.1017/S1742170517000606        doi_10.7910_DVN_UTSWRY
+5      DK0015        10.1155/2018/7676058        doi_10.21421_D2_FATVHT
+6      DK0061   10.1016/j.fcr.2017.01.024      doi_10.18167_DVN1_Y5HADO
+7      DK0071  10.1016/j.agee.2017.08.015      doi_10.25502_a7ex-ea51_d
+8      DK0071  10.1016/j.agee.2017.08.015        doi_10.25502_ac6r-kx93
+9      DK0071  10.1016/j.agee.2017.08.015        doi_10.25502_EZQV-ZZ19
+10     DK0076  10.1016/j.agee.2016.05.012 doi_10.25502_20180814_0923_HJ
+11     DK0076  10.1016/j.agee.2016.05.012 doi_10.25502_20180814_1219_HJ
+12     DK0076  10.1016/j.agee.2016.05.012 doi_10.25502_20180814_1446_HJ
+13     EO0151   10.1016/j.fcr.2015.02.013      doi_10.18167_DVN1_GPZOHO
+14     HK0261     10.2134/agronj2012.0063        doi_10.34725_DVN_25746
+15     JO0038  10.1016/j.agee.2022.108207      doi_10.18167_DVN1_N7GAZF
+16     JO0038  10.1016/j.agee.2022.108207      doi_10.18167_DVN1_VPOCHN
+17     JO0042   10.1016/j.fcr.2020.108052      doi_10.18167_DVN1_IJOA5J
+18     NM0013   10.1016/j.fcr.2021.108225        doi_10.7910_DVN_1A6WMD
+19     NM0013   10.1016/j.fcr.2021.108225        doi_10.7910_DVN_UJIPSW
+20     NM0101  10.1016/j.agee.2021.107576      doi_10.18167_DVN1_XYOHRP
+21     NN0560 10.1016/j.agwat.2011.04.002       doi_10.34725_DVN_FUZDMU
+
+=== Task 2: Schema audit (vs full Carob wide schema) ===
+Missing from dwf (added as NA):  record_id, date, DAP, variable, method, trial_id, plot_id, emergence_date, transplanting_date, heading_date, flowering_date, maturity_date, growth_stage, LTE_name, season, flooded, variety_code, intercrop_type, previous_crop, cover_crop, cover_crop_used, dmy_roots, dmy_stems, dmy_leaves, dmy_storage, dmy_total, dmy_residue, fwy_roots, fwy_stems, fwy_leaves, fwy_residue, yield_moisture, yield_isfresh, yield_marketable, grain_fill, seed_weight, fertilizer_used, fertilizer_type, fertilizer_date, fertilizer_dap, fertilizer_amount, fertilization_method, N_splits, Zn_fertilizer, S_fertilizer, B_fertilizer, Ca_fertilizer, Mg_fertilizer, Fe_fertilizer, Mn_fertilizer, Cl_fertilizer, Cu_fertilizer, Mo_fertilizer, N_fixation, Ca_organic, Mg_organic, lime, lime_used, gypsum, OM_type, OM_amount, inoculated, inoculant, biochar, irrigation_source, irrigation_number, irrigation_fulfullment, transplanting_method, uncertainty, uncertainty_type, plot_length, plot_width, plant_spacing, cob_density, spike_density, seed_treatment, emergence_days, transplanting_days, heading_days, flowering_days, anthesis_days, silking_days, asi, tassling_days, harvest_days, plant_height, ear_height, root_infection, root_AMF, nodule_weight, leaf_N, leaf_N_NH4, leaf_N_NO3, leaf_K, leaf_P, leaf_S, leaf_Mg, leaf_Ca, leaf_Fe, leaf_Zn, leaf_Cu, leaf_Mn, leaf_B, leaf_Al, leaf_Na, grain_N, grain_K, grain_P, grain_S, grain_Mg, grain_Ca, grain_Fe, grain_Zn, grain_Cu, grain_Mn, grain_B, grain_Al, grain_Na, grain_Cl, grain_Mo, grain_protein, residue_N, residue_P, residue_K, residue_Mg, residue_Ca, residue_Mn, residue_Cu, residue_Fe, residue_Zn, residue_Na, residue_S, residue_B, residue_Mo, residue_Cl, season_constraint, herbicide_timing, herbicide_times, herbicide_dates, weeding_done, weeding_method, weeding_times, weeding_dates, weeding_implement, weed_species, weed_biomass, weed_severity, weed_cover, insecticide_dates, insecticide_times, pest_species, pest_number, fungicide_times, disease_severity, severity_scale, disease_incidence, residue_prevcrop, residue_prevcrop_used, mulch, mulch_type, previous_crop_residue_weight, previous_crop_residue_perc, previous_crop_residue_management, crop_price, fertilizer_price, currency, drought_stress, LAI, harvest_index, farmer_gender, virus_severity, shelling_percentage, CA_years, striga_trial, borer_trial, striga_infected, location_id, adm1, adm2, adm3, adm4, adm5, site, geo_uncertainty, geo_from_source, depth, soil_type, soil_pH_KCl, soil_pH_CaCl2, soil_sand_coarse, soil_sand_fine, soil_silt_coarse, soil_silt_fine, soil_C_total, soil_NO3, soil_NH4, soil_K, soil_K_exch, soil_P, soil_P_method, soil_Ca, soil_Ca_exch, soil_Mg, soil_Mg_exch, soil_B, soil_Cu, soil_Mn, soil_Mo, soil_Fe, soil_S, soil_Zn, soil_Na, soil_Al, soil_Al_exch, soil_ECEC, soil_CEC.1, soil_color, soil_quality, landscape_position, soil_constraint, soil_ex_acidity, soil_Al_sat, soil_WHC_sat, soil_MBC, soil_CO2, soil_N2O, soil_NO, soil_protein, hhid, farmland, cropland_owned, field_id, station_name, prec, dewp, rhum, rhmn, rhmx, irad, srad, wspd, wspdmx, wdir, wgst, ETo 
+ERA-only cols (dropped):          uri, year, total_prec, dsign, control_T, herbicide_method, insecticide_method, fungicide_method, fungicide_implement, pesticide_used, pesticide_method, pesticide_implement, pesticide_amount, pesticide_product, product_type, treatment_type, Land_Equivalent_Ratio, Biomass_Yield, Crop_Residue_Yield, Pest_&_Pathogen_(Numbers), seasonal_prep, Variable_Cost, Gross_Margin, Soil_Moisture, Benefit_Cost_Ratio_(GMVC), Gross_Return, Biodiversity, irrigation_dates_end, Total_Cost, Aboveground_Carbon_Biomass, Belowground_Carbon_Biomass, emission_CO2, Potassium_Use_Efficiency_(ARE_Unspecified), Phosphorus_Use_Efficiency_(ARE_Product), Nitrogen_Use_Efficiency_(ARE_Unspecificed), Water_Use_Efficiency, Benefit_Cost_Ratio_(NRTC), soil_SOC_exch, Nitrogen_Use_Efficiency_(ARE_Product), CO2_eq_emission, variable_cost, Labour_Female, Runoff, Beneficial_Organisms, Marginal_Rate_of_Return, Benefit_Cost_Ratio_(GRVC), soil_CEC_eff, Nitrogen_Agronomic_Efficiency, Water_Use, Total_Factor_Productivity, Labour_Male, Potassium_Use_Efficiency_(ARE_Product), Return_to_Labour, Nitrogen_Agronomic_Efficiency_(AGB), emission_CH4, emission_N2O, Potassium_Use_Efficiency_(ARE_AGB), Phosphorus_Use_Efficiency_(ARE_AGB), Nitrogen_Use_Efficiency_(ARE_AGB), Potassium_Agronomic_Efficiency, Phosphorus_Agronomic_Efficiency, Infiltration_Rate, Benefit_Cost_Ratio_(NRVC), Fixed_Cost, Nitrogen_Factor_Productivity, Total_Cost_(Unconfirmed), harvest_start, planting_end, Soil_NO3, Soil_NH4, Benefit_Cost_Ratio_(GRTC), soil_erosion, Net_Present_Value, Benefit_Cost_Ratio_(Unspecified), Internal_Rate_of_Return, labour_Cost, Belowground_Biomass, Potassium_Factor_Productivity, Return_on_Investment, Soil_Available_Nitrogen, Phosphorus_Factor_Productivity, Cost_Benefit_Ratio_(TCNR), Area_Time_Equivalent_Ratio, Nitrogen_Use_Efficiency_(PNB_Product), labour, Emissions_Intensity, net_benefit, Payback_Period, soil_C_stock, Benefit_Cost_Ratio_(GMTC), NA, Nitrogen_Use_Efficiency_(Isotopic_Product), Nitrogen_Use_Efficiency_(Isotopic_AGB) 
+
+Rows from ERA:    203185 
+Rows from Carob:  246993 
+Total rows after merge: 450178 
+Columns:                321 
+merged: 450178 rows x 321 columns

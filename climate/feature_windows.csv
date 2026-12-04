@@ -1,0 +1,12 @@
+variable,units,provider_version,start_anchor,start_days,end_anchor,end_days
+season_precip_total,mm,"CHIRPS v3 daily (chirps_v3_daily_rnl, GEE); climate-toolkit 0.1.0",planting,0,harvest,0
+season_rainy_days,days,"CHIRPS v3 daily (chirps_v3_daily_rnl, GEE); climate-toolkit 0.1.0",planting,0,harvest,0
+season_dry_days_NDD,days,"CHIRPS v3 daily (chirps_v3_daily_rnl, GEE); climate-toolkit 0.1.0",planting,0,harvest,0
+season_max_dry_spell,days,"CHIRPS v3 daily (chirps_v3_daily_rnl, GEE); climate-toolkit 0.1.0",planting,0,harvest,0
+season_tavg_mean,degC,"ERA5-Land daily aggregates (agera_5 = ECMWF/ERA5_LAND/DAILY_AGGR, GEE); climate-toolkit 0.1.0",planting,0,harvest,0
+season_tmax_mean,degC,"ERA5-Land daily aggregates (agera_5 = ECMWF/ERA5_LAND/DAILY_AGGR, GEE); climate-toolkit 0.1.0",planting,0,harvest,0
+season_tmin_mean,degC,"ERA5-Land daily aggregates (agera_5 = ECMWF/ERA5_LAND/DAILY_AGGR, GEE); climate-toolkit 0.1.0",planting,0,harvest,0
+season_tmax_max,degC,"ERA5-Land daily aggregates (agera_5 = ECMWF/ERA5_LAND/DAILY_AGGR, GEE); climate-toolkit 0.1.0",planting,0,harvest,0
+season_heat_days_NTx35,days,"ERA5-Land daily aggregates (agera_5 = ECMWF/ERA5_LAND/DAILY_AGGR, GEE); climate-toolkit 0.1.0",planting,0,harvest,0
+season_heat_days_NTx40,days,"ERA5-Land daily aggregates (agera_5 = ECMWF/ERA5_LAND/DAILY_AGGR, GEE); climate-toolkit 0.1.0",planting,0,harvest,0
+preplanting_precip_total_30d,mm,"CHIRPS v3 daily (chirps_v3_daily_rnl, GEE); climate-toolkit 0.1.0",planting,-30,planting,-1

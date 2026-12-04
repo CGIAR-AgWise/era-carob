@@ -1,0 +1,169 @@
+---
+title: "ERA × Carob: adding season climate"
+subtitle: "Climate from planting to harvest, from the CGIAR Climate Data Toolkit"
+date: "`r format(Sys.Date(), '%d %B %Y')`"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    code_folding: hide
+    theme:
+      version: 5
+      bootswatch: flatly
+    self_contained: true
+---
+
+<!--
+What it does: one page on the climate linkage: how the data were connected,
+  which climate values, how many papers and observations, and how yields in
+  dry / wet / hot seasons compare with normal seasons.
+Reads: climate/data/site_seasons.csv, row_keys.csv, climate.csv,
+       season_hazard.csv, hazard_yield.csv, climate/feature_windows.csv,
+       downloaded_data/sf001-issue94/sf001-review.rds
+Run from the repo root:
+  Rscript -e "rmarkdown::render('climate/docs/climate_report.Rmd', knit_root_dir = getwd())"
+-->
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE,
+                      fig.width = 9, fig.height = 4, out.width = "100%", dpi = 110)
+suppressPackageStartupMessages({
+  library(data.table)
+  library(ggplot2)
+})
+D <- "climate/data"
+COL <- c(Carob = "#2a78d6", ERA = "#e8663c")
+TYPE_COL <- c(normal = "#9e9e9e", dry = "#c0392b", wet = "#2a78d6", hot = "#e8a33c", mix = "#7b3fa0")
+n <- function(x) format(x, big.mark = ",")
+theme_set(theme_minimal(base_size = 13) +
+          theme(panel.grid.minor = element_blank(), panel.grid.major.x = element_blank()))
+```
+
+```{r data}
+ss   <- fread(file.path(D, "site_seasons.csv"), colClasses = list(character = c("planting_date", "harvest_date")))
+keys <- fread(file.path(D, "row_keys.csv"))
+clim <- fread(file.path(D, "climate.csv"), select = c("source", "source_row", "site_season_id"))
+hz   <- fread(file.path(D, "season_hazard.csv"))
+hy   <- fread(file.path(D, "hazard_yield.csv"))
+fw   <- fread("climate/feature_windows.csv")
+
+m <- readRDS("downloaded_data/sf001-issue94/sf001-review.rds")
+m <- data.table(source = m$source, source_row = m$source_row, dataset_id = m$dataset_id)
+
+with_clim <- unique(clim[, .(source, source_row, site_season_id)])
+count_by <- function(rows) rows[, .(Papers = uniqueN(dataset_id), Observations = .N), by = source]
+cov <- rbind(
+  cbind(Step = "1. Merged ERA × Carob dataset", count_by(m)),
+  cbind(Step = "2. Location + exact planting and harvest dates", count_by(merge(keys, m, by = c("source", "source_row")))),
+  cbind(Step = "3. Season climate added", count_by(merge(with_clim, m, by = c("source", "source_row")))))
+cov[, source := fifelse(source == "era", "ERA", "Carob")]
+
+got <- ss[site_season_id %in% with_clim$site_season_id]
+got[, Source := fifelse(grepl("era", sources), "ERA", "Carob")]
+
+hz[, type := fifelse(season_type %in% c("normal", "dry", "wet", "hot"), season_type, "mix")]
+hy[, type := factor(fifelse(season_type %in% c("dry", "wet", "hot"), season_type, "mix"),
+                    c("dry", "wet", "hot", "mix"))]
+med <- function(t) round(median(hy[type == t, yield_pct_of_normal]))
+step3 <- cov[Step %like% "^3"]
+```
+
+## In short
+
+- **`r n(nrow(got))`** site-seasons (one place, one crop, one planting-to-harvest window) now carry season climate, covering **`r n(sum(step3$Papers))`** papers and datasets and **`r n(sum(step3$Observations))`** observations.
+- Each season is also labelled **dry, wet, hot or normal** against its own site's 1991–2020 climate.
+- **`r uniqueN(hy$experiment)`** experiments from **`r uniqueN(hy$dataset_id)`** papers and datasets grew the same treatments in both a hazard season and a normal season, so their yields can be compared.
+
+## 1. How the data were connected
+
+1. **Season.** Each observation in the merged ERA × Carob dataset needs a location and an exact planting and harvest date. Observations sharing all of these (and the crop) form one *site-season*.
+2. **Climate.** For each site-season, the [CGIAR Climate Data Toolkit](https://cgiar-climate-data-hub.github.io/climate-toolkit/) fetched daily rainfall (CHIRPS v3, ~5 km) and daily temperature (ERA5-Land, ~11 km) through Google Earth Engine, and summarised them over the recorded planting-to-harvest window. The code is the toolkit's training notebook with only the inputs changed.
+3. **Back to observations.** The season values are joined back to every observation of that site-season, and the join is checked by `audit/check_climate.R`.
+
+Seasons planted before 1981 are skipped, because CHIRPS starts in 1981.
+
+```{r coverage}
+w <- dcast(cov, Step ~ source, value.var = c("Papers", "Observations"))
+w <- w[, .(Step, `Carob datasets` = Papers_Carob, `ERA papers` = Papers_ERA,
+           `Carob observations` = n(Observations_Carob), `ERA observations` = n(Observations_ERA))]
+knitr::kable(w, align = "lrrrr")
+```
+
+Most observations drop out at step 2: many papers give the planting month but not the day, or no harvest date.
+
+### Where the sites are
+
+```{r map, fig.height = 4.5}
+ggplot() +
+  borders("world", fill = "grey93", colour = "grey75", linewidth = 0.2) +
+  geom_point(data = unique(got, by = c("latitude", "longitude", "Source")),
+             aes(longitude, latitude, colour = Source), size = 1.3, alpha = 0.7) +
+  scale_colour_manual(values = COL, name = NULL) +
+  coord_quickmap(ylim = c(-40, 60)) +
+  theme_void(base_size = 13) + theme(legend.position = "bottom")
+```
+
+## 2. The climate values
+
+```{r features}
+desc <- c(
+  season_precip_total          = "Total rainfall, planting to harvest",
+  season_rainy_days            = "Days with rain",
+  season_dry_days_NDD          = "Dry days (< 1 mm)",
+  season_max_dry_spell         = "Longest run of dry days",
+  season_tavg_mean             = "Mean daily temperature",
+  season_tmax_mean             = "Mean daily maximum temperature",
+  season_tmin_mean             = "Mean daily minimum temperature",
+  season_tmax_max              = "Hottest day",
+  season_heat_days_NTx35       = "Days at or above 35 °C",
+  season_heat_days_NTx40       = "Days at or above 40 °C",
+  preplanting_precip_total_30d = "Rainfall in the 30 days before planting")
+knitr::kable(fw[, .(Variable = variable, Meaning = desc[variable], Units = units,
+                    Source = sub(" daily.*| \\(.*", "", provider_version))])
+```
+
+Only raw climate values are kept, with an irrigation flag alongside (rainfall at an irrigated site is not the water the crop received).
+
+## 3. Hazard seasons and yields
+
+### Labelling each season
+
+Each season was labelled against its site's 1991–2020 climate for the same time of year: the same planting-to-harvest window is laid over each of those 30 years, and the trial season is ranked against them.
+
+- **Dry**: less rain than in 80% of years, or a longer dry spell than in 80% of years
+- **Wet**: more rain than in 80% of years
+- **Hot**: more days at or above 35 °C than in 80% of years
+- **Normal**: none of these. A season can be more than one (a *mix*, such as dry & hot).
+
+```{r types, fig.height = 3}
+t <- hz[, .N, by = type][, type := factor(type, c("normal", "wet", "dry", "hot", "mix"))]
+ggplot(t, aes(type, N, fill = type)) +
+  geom_col(width = 0.6) +
+  geom_text(aes(label = n(N)), vjust = -0.4, size = 4.2) +
+  scale_fill_manual(values = TYPE_COL, guide = "none") +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.15))) +
+  labs(x = NULL, y = "Site-seasons")
+```
+
+`r n(t[type == "normal", N])` normal, `r n(t[type == "wet", N])` wet, `r n(t[type == "dry", N])` dry, `r n(t[type == "hot", N])` hot and `r n(t[type == "mix", N])` a mix.
+
+### Yields in hazard seasons compared with normal seasons
+
+**`r uniqueN(hy$experiment)` experiments** from **`r uniqueN(hy$dataset_id)` papers and datasets** have at least one hazard season and one normal season with the same treatments. In each, every treatment's yield in a hazard season is divided by the same treatment's yield in that experiment's normal seasons, so a change of treatments between years doesn't count as a climate effect. Each point below is one hazard season of one experiment.
+
+```{r yields, fig.height = 4}
+lab <- hy[, .(N = .N, med = median(yield_pct_of_normal)), by = type]
+ggplot(hy, aes(type, yield_pct_of_normal, colour = type)) +
+  geom_hline(yintercept = 100, linetype = "dotted") +
+  geom_jitter(width = 0.25, alpha = 0.35, size = 1.4) +
+  geom_boxplot(fill = NA, colour = "grey20", outlier.shape = NA, width = 0.5) +
+  geom_text(data = lab, aes(y = 450, label = sprintf("median %.0f%%\n%s seasons", med, n(N))),
+            colour = "grey20", size = 3.6) +
+  scale_colour_manual(values = TYPE_COL, guide = "none") +
+  scale_y_log10(breaks = c(25, 50, 100, 200, 400), limits = c(15, 600), oob = scales::squish) +
+  labs(x = NULL, y = "Yield, % of the same experiment's\nnormal seasons")
+```
+
+Yields in hazard seasons are close to normal overall: dry seasons came out at a median of **`r med("dry")`%** of normal yield, wet **`r med("wet")`%** and hot **`r med("hot")`%**. The spread between experiments is wide: some lose more than half their yield in a dry season, others gain.
+
+**Reading this with care.** These are observational contrasts, not experiments on climate: other things also change between seasons (pests, management, sowing dates). Many experiments have only one or two seasons of each type, and irrigated trials are included.
