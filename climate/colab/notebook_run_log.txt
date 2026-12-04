@@ -1,0 +1,197 @@
+COURSE NOTEBOOK RUN LOG
+=======================
+Notebooks run exactly as given (no code changed), locally on Windows 11 with
+climate-toolkit 0.1.0, using climate/colab/run_notebook.py. Earth Engine was not
+set up yet (no Google Cloud project), so this run shows how far a user gets
+without it, and what the failures look like.
+Per-cell details: climate/colab/runs/<notebook>.cells.csv
+
+
+RUN 1 - 2026-11-04 - no Earth Engine project
+--------------------------------------------
+
+SESSION 1: Getting started
+  Install (%pip)                       OK
+  Import + list functions              OK
+  NASA POWER example + plot            OK (3.7 s)
+  Earth Engine sign-in cell            FAILED: asks for a verification code typed
+                                       into a prompt. (The local runner can't type;
+                                       in Colab a person would.)
+  Test fetch (agera_5)                 FAILED: "Earth Engine project ID is required"
+  Sites CSV example (agera_5)          FAILED: same
+  Yearly summary                       FAILED: KeyError 'site'
+  Yearly plot                          FAILED: NameError 'yearly'
+
+  Notes:
+  - Sign-in and setting the project ID are in the same cell, so when sign-in
+    fails the project ID is never set either.
+  - The CSV example stores its result in `df`, the same name as the NASA POWER
+    example. When the fetch fails, the next cell runs on the old Nairobi table
+    and fails with KeyError 'site', which says nothing about the real cause.
+
+SESSION 2: Key capabilities
+  Install, import, list, set site      OK
+  Earth Engine cell                    FAILED: same sign-in prompt. The notebook
+                                       also ships someone else's project ID
+                                       (rugged-habitat-486314-m3); its saved output
+                                       already shows a 403 permission error.
+  Module 1 fetch (agera_5)             FAILED: project ID required
+  Module 1 rainfall plot               FAILED: NameError 'climate_data'
+  Module 1 projections (nex_gddp)      FAILED: project ID required
+  Module 2 analyze_climate_statistics  NO ERROR RAISED, but returned nothing usable.
+                                       The next three cells fail with KeyError
+                                       'overall_statistics' / 'season_statistics'.
+  Module 3 evaluate_hazards            NO ERROR RAISED. Prints "Perhumid error for
+                                       2020: Earth Engine project ID is required",
+                                       then "No growing season detected. Provide
+                                       --season-start/--season-end, use
+                                       --fixed-season, or retry with
+                                       --calendar-source ggcmi". The plot cell then
+                                       fails on that message.
+  Module 4 compare_climate_periods     NO ERROR RAISED. Returns {'error': ...}; the
+                                       plot cell prints "Nothing to chart".
+  Module 5 compare_climate_sources     PARTLY: CHIRPS and agera_5 failed (project
+                                       ID), NASA POWER worked; plot shows 1 of 3.
+  Module 6 download_station_data       OK (32 s): Nairobi/Dagoretti, 7.6 km away.
+                                       Warns it can't check elevation without
+                                       Earth Engine.
+  Module 7 compare_station_to_grids    RAN, but 2 of 3 grids failed. It still
+                                       prints "Best dataset for each purpose:
+                                       nasa_power" for all five purposes, a ranking
+                                       of a single dataset.
+  Module 8 run_pipeline (nasa_power)   OK (115 s for 2 sites), but prints "NASA
+                                       POWER does not have <x> data" 34 times
+                                       (soil variables it was never asked for).
+
+  Notes:
+  - Without Earth Engine, only NASA POWER and the station functions work.
+  - Several functions don't raise when the fetch fails. They return an error
+    inside the result, so the failure shows up one or two cells later as a
+    KeyError, or as advice that doesn't fit the cause ("No growing season
+    detected", "Perhumid error").
+  - Some error messages give command-line flags (--season-start) where a
+    notebook user needs Python arguments (season_start=).
+  - Files are written to outputs/ in whatever folder you run from
+    (outputs/cache, outputs/compare_sources).
+
+
+RUN 2 - 2026-11-16 - with Earth Engine (project era-carob-climate)
+------------------------------------------------------------------
+Only change: the GCP_PROJECT_ID line each notebook asks the user to replace.
+Copies: session1_getting_started_ourproject.ipynb,
+        session2_key_capabilities_ourproject.ipynb
+
+GETTING EARTH ENGINE ACCESS (before the run)
+  - The notebook's sign-in cell needs a verification code typed into a prompt.
+    Signing in once from a terminal (`earthengine authenticate`) avoided that.
+  - First sign-in used the wrong Google account: "Caller does not have required
+    permission to use project". Nothing says which account is signed in.
+  - Next error: "Google Earth Engine API has not been used in project ...".
+    Creating a Cloud project is not enough. It must also be registered.
+  - The registration page offers commercial (paid) and noncommercial. The
+    noncommercial route then asks for a quota tier: Community (no billing
+    account) or Contributor (billing account required, not charged). The
+    course says "no credit card needed" but doesn't mention the tiers, so a
+    beginner can easily end up on a payment screen. We chose Community.
+
+SESSION 1: every cell OK
+  Sites CSV example (3 sites, 2015-2020, agera_5)   OK but slow: 194 s
+
+SESSION 2
+  Module 1 fetch (agera_5, 3 variables)  FAILED: FileNotFoundError on a cache
+                                         file (path too long for Windows, below)
+  Module 1 projections (nex_gddp)        OK (12 s)
+  Module 2 analyze_climate_statistics    CHIRPS downloaded, then agera_5 failed
+                                         the same way. No error raised; the
+                                         next cells fail with KeyError.
+  Module 3 evaluate_hazards              same failure, reported as "Growing-
+                                         season detection failed before season
+                                         identification: [Errno 2] ..."
+  Module 4 compare_climate_periods       same failure (baseline 1991-2020)
+  Module 5 compare_climate_sources       OK (29 s), all three sources
+  Module 6 download_station_data         OK (34 s)
+  Module 7 compare_station_to_grids      OK (63 s): CHIRPS v3 best for the four
+                                         rainfall purposes, NASA POWER best for
+                                         temperature
+  Module 8 run_pipeline (nasa_power)     OK (109 s)
+
+  WINDOWS PATH-LENGTH BUG
+  The toolkit names each agera_5 cache file after every variable fetched, e.g.
+    outputs\cache\gee_xee_batch\v1\agera_5\site_lat_m1p2860_lon_36p8170\
+    2020-01-01_2020-12-30_total_precipitation_sum-temperature_2m_max-...-
+    v_component_of_wind_10m.json.part
+  That is 286 characters before the folder you run from (383 in total here).
+  Windows limits paths to 260 characters unless long paths are switched on
+  (LongPathsEnabled = 0 here, the Windows default). So every multi-variable
+  agera_5 fetch fails on a standard Windows machine, and with it Modules 1-4.
+  Rainfall-only fetches (Session 1) have short names and work. Colab runs on
+  Linux, so the course would never show this.
+
+
+RUN 3 - 2026-11-16 - Earth Engine + Windows long paths switched on
+------------------------------------------------------------------
+Same notebook copy as run 2. Only difference: LongPathsEnabled = 1 (needs admin
+rights; our first attempt through an elevated prompt froze, then worked when
+typed directly into an admin PowerShell).
+
+SESSION 2: every cell OK (about 21 minutes in total)
+  Module 1 fetch (agera_5, 1 year)        OK  22 s
+  Module 1 projections (nex_gddp)         OK  10 s
+  Module 2 analyze_climate_statistics     OK  188 s for 5 years (CHIRPS 35 s,
+                                          agera_5 2 min 16 s)
+  Module 3 evaluate_hazards (Beans 2020)  OK  93 s. Detected season 26 Mar -
+                                          14 Jun 2020; NDD 18, NTx35 0, NDWS 27
+  Module 4 compare_climate_periods        OK  658 s (11 min): the 1991-2020
+                                          baseline is 31 yearly downloads of
+                                          about 20 s each
+  Module 5 compare_climate_sources        OK  49 s
+  Module 6 download_station_data          OK  49 s
+  Module 7 compare_station_to_grids       OK  108 s: CHIRPS v3 best for daily,
+                                          drought and heavy-rain screening;
+                                          agera_5 best for seasonal totals and
+                                          temperature
+  Module 8 run_pipeline (nasa_power)      OK  107 s for 2 sites
+
+  Notes:
+  - Results match the notebook's saved outputs (e.g. Module 2 season totals,
+    Module 1 total 849 mm and 148 rainy days), so the course is reproducible
+    once it runs. One small difference: wettest day 35 mm here, 33 mm in the
+    saved output.
+  - Speed: agera_5 takes about 20 s per site per year (one download per year),
+    CHIRPS about 5 s. A 30-year baseline for ONE point took 10.5 minutes. For
+    thousands of sites this is the main practical limit.
+  - Requirements to get here on Windows: an Earth Engine project registered
+    for noncommercial use, a terminal sign-in, and admin rights to switch on
+    long paths. None of the three is mentioned in the course.
+
+==============================================================================
+RUN 4 - Module 3 / Module 1 cells applied to ERA x Carob (10 site-season test)
+2026-11-29, climate/run_climate.py, inputs changed only
+==============================================================================
+- Works: evaluate_hazards with season_start/season_end uses exactly the given
+  planting -> harvest window (season_info.method = user_provided). The notebook
+  cell does not show these two parameters; without them the season is
+  auto-detected from rainfall, which is wrong for observed trials. Worth showing
+  in Module 3.
+- About 45-60 s per site-season (CHIRPS + ERA5-Land fetch, ~20 s of it ERA5-Land).
+  At that rate the 9,159 ERA x Carob site-seasons would take ~125 h in sequence.
+- Unsupported crop: "wheat" fails with "Unknown crop: wheat. Available: Barley,
+  Beans, ... Spring Wheat, ... Winter Wheat", but the same error also returns
+  available_crops = the 7 threshold crops. "Spring Wheat" / "Soybean" then fail
+  with "has calendar support but no hazard thresholds yet". The two lists
+  contradict each other.
+- Workaround found in the docstring: crop_name="Spring Wheat" plus any
+  custom_thresholds (we passed the toolkit's own default NDD bands) returns all
+  values; water balance falls back to generic Kc with a warning. Precip/TAVG
+  then have no stress rating. Not discoverable from the notebook.
+- Day-count hazard bands (NDD, NDWS, NDWL0) are absolute day counts, not
+  scaled to season length: a 105-day bean season with 73 rainy days is rated
+  NDD "extreme_stress" (33 dry days); every long cassava season will be extreme.
+- Water balance assumes rainfed: an irrigated Egypt maize trial (1 mm season
+  rain) gets NDWS 137/137 days and WRSI 1.8. No irrigation option.
+- Soil storage derived per site (SoilGrids/HWSD) can be very small (TAW 20 mm at
+  a Rwanda site with 65% coarse fragments), which drives NDWS up.
+- Output dict is rich and well labelled (methods, sources, soil params,
+  warnings), which made provenance easy to record.
+- Windows: SF-001 audit/build.R calls python3, which is the Microsoft Store stub
+  on Windows (repo issue, not toolkit).

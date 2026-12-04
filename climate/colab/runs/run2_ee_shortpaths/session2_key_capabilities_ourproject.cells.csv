@@ -1,0 +1,25 @@
+cell,first_line,status,seconds,error
+3,# Install the toolkit from PyPi,ok,15.3,
+4,# Import libraries,ok,1.4,
+6,"# Replace the ID with your Google Cloud Project ID, then run this cell",ok,4.4,
+8,# List all the public functions available in the toolkit,ok,0.0,
+10,# Set your location,ok,0.0,
+12,# Check the data sources and variables,ok,0.0,
+13,# Fetch climate data for our site and a given date,error,15.8,FileNotFoundError: [Errno 2] No such file or directory: 'outputs\\cache\\gee_xee_batch\\v1\\agera_5\\site_lat_m1p2860_lon_36p8170\\2020-01-01_2020-12-30_total_precipitation_sum-temperature_2m_max-temperature_2m_min.json.manifest.json.part'
+15,# Explore the rainfall we just fetched,error,0.0,NameError: name 'climate_data' is not defined
+18,# fetch future data,ok,12.0,
+20,# run climate statistics,ok,52.4,
+21,# Check the overall statistics,error,0.1,KeyError: 'overall_statistics'
+22,"for s in stats[""season_statistics""]:",error,0.0,KeyError: 'season_statistics'
+23,"# Rainfall in the fixed season, year by year",error,0.0,KeyError: 'season_statistics'
+26,hazards = ct.evaluate_hazards(,ok,47.1,
+28,"# Hazard days, coloured by the toolkit's own stress rating",error,0.0,AssertionError: Nothing to chart: Growing-season detection failed before season identification: [Errno 2] No such file or directory: 'outputs\\cache\\gee_xee_batch\\v1\\agera_5\\site_lat_m1p2860_lon_36p8170\\2020-01-01_2020-12-30_total_precipitation_sum-temperature_2m_max-temperature_2m_min-dewpoint_temperature_2m-
+31,comparison = ct.compare_climate_periods(,ok,21.7,
+33,# Focal year against the baseline average,ok,0.0,
+36,comparison_data = ct.compare_climate_sources(,ok,29.4,
+38,# How much do the datasets agree?,ok,0.5,
+41,candidates = ct.download_station_data(,ok,34.1,
+42,# Which years does the station have data for?,ok,0.2,
+44,validation = ct.compare_station_to_grids(,ok,62.8,
+46,# How well does each dataset match the real station?,ok,0.2,
+48,# Site,ok,109.3,

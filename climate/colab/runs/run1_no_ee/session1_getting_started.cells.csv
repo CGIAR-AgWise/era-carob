@@ -1,0 +1,12 @@
+cell,first_line,status,seconds,error
+3,%pip install -q climate-toolkit,ok,0.4,
+4,# Import the toolkit and list the key modules,ok,0.0,
+6,from datetime import date,ok,3.7,
+7,# Plot the dataset that we just extracted,ok,5.2,
+9,# Import libraries,ok,0.2,
+10,"# Replace your Google Cloud project ID, then run this cell",ok,0.0,
+11,# Authenticate ee,error,13.8,"StdinNotImplementedError: raw_input was called, but this frontend does not support input requests."
+13,test_data = ct.fetch_climate_data(,error,4.8,"ValueError: Earth Engine project ID is required. Pass ee_project_id or set one of GCP_PROJECT_ID, GOOGLE_CLOUD_PROJECT, or EE_PROJECT_ID."
+15,import pandas as pd,error,1.0,"ValueError: Earth Engine project ID is required. Pass ee_project_id or set one of GCP_PROJECT_ID, GOOGLE_CLOUD_PROJECT, or EE_PROJECT_ID."
+16,"# Yearly summary per point, then plot",error,0.3,KeyError: 'site'
+17,import matplotlib.pyplot as plt,error,0.0,NameError: name 'yearly' is not defined

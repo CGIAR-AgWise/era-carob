@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Climate Linkage Walkthrough</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root {
+  --bg: #f6f8f7; --surface: #ffffff; --fg: #1d2a2a; --muted: #5d6e6c; --line: #d6dfdd;
+  --accent: #2f6f9f; --code-bg: #f0f4f3; --comment: #7b8b88; --ex-bg: #eef5f0; --ex-line: #3c8a5a;
+  --sans: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root {
+  --bg: #131a1a; --surface: #1b2424; --fg: #e3ecea; --muted: #9aaba8; --line: #2e3b3a;
+  --accent: #6aaee0; --code-bg: #162020; --comment: #74857f; --ex-bg: #1c2c22; --ex-line: #6cc48f; color-scheme: dark } }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.6 var(--sans);
+  padding: 28px max(16px, env(safe-area-inset-right, 0px)) 64px max(16px, env(safe-area-inset-left, 0px)); }
+.wrap { max-width: 1180px; margin: 0 auto; display: grid; gap: 36px; }
+h1, h2 { margin: 0; line-height: 1.25; text-wrap: balance; }
+h1 { font-size: 1.8rem; }
+h2 { font-size: 1.3rem; }
+p { margin: 0; }
+code { font-family: var(--mono); font-size: .85em; }
+header { display: grid; gap: 8px; }
+header p { color: var(--muted); max-width: 75ch; }
+nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; position: sticky; top: 0; z-index: 5;
+  background: var(--bg); padding-block: 10px; }
+nav a { display: grid; grid-template-columns: auto 1fr; column-gap: 8px; text-decoration: none; color: var(--fg);
+  background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; min-width: 0; }
+nav a:hover, nav a:focus-visible { border-color: var(--accent); outline: none; }
+nav .n { grid-row: span 2; font: 600 1.1rem var(--mono); color: var(--accent); align-self: center; }
+nav .f { font: .75rem var(--mono); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 760px) { nav { grid-template-columns: repeat(2, minmax(0, 1fr)); position: static; } }
+section { display: grid; gap: 14px; scroll-margin-top: 90px; }
+.sh { display: flex; gap: 14px; align-items: center; border-bottom: 2px solid var(--line); padding-bottom: 10px; }
+.big { font: 600 2rem var(--mono); color: var(--accent); line-height: 1; }
+.meta { color: var(--muted); font-size: .88rem; }
+.chunk { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 18px; padding-block: 12px;
+  border-bottom: 1px solid var(--line); }
+.chunk:last-child { border-bottom: 0; }
+@media (max-width: 860px) { .chunk { grid-template-columns: 1fr; } }
+.text { display: grid; gap: 8px; align-content: start; min-width: 0; }
+.ct { font-weight: 700; display: flex; gap: 8px; align-items: baseline; }
+.cn { font: 600 .8rem var(--mono); color: var(--muted); }
+.ex { background: var(--ex-bg); border-left: 3px solid var(--ex-line); padding: 8px 12px; font-size: .88rem; border-radius: 0 6px 6px 0; }
+.exl { font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; font-weight: 700; color: var(--ex-line); }
+.code { min-width: 0; }
+pre { margin: 0; background: var(--code-bg); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px;
+  overflow-x: auto; font: 12.5px/1.55 var(--mono); }
+pre code { font-size: inherit; }
+.ln { display: inline-block; width: 2.6em; color: var(--muted); opacity: .6; user-select: none; }
+.c { color: var(--comment); font-style: italic; }
+footer { color: var(--muted); font-size: .82rem; }
+.map { display: grid; gap: 10px; padding-top: 8px; }
+.map h3 { margin: 6px 0 0; font-size: 1rem; }
+.tw { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: .87rem; }
+th, td { text-align: left; padding: 7px 12px 7px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: .7rem; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+nav { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+@media (max-width: 760px) { nav { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Climate Linkage Walkthrough</h1>
+  <p>Each script in <code>climate/</code>, chunk by chunk. The left side says what the chunk does in plain terms; the right side is the exact code from the file, with line numbers. Examples use the three made-up test seasons (real 2019 NASA POWER data).</p>
+</header>
+<nav><a href="#s0"><span class="n">0</span><b>Install the toolkit</b><span class="f">pyproject.toml</span></a><a href="#s1"><span class="n">1</span><b>Find the seasons</b><span class="f">01_export_seasons.R</span></a><a href="#s2"><span class="n">2</span><b>Download climate</b><span class="f">02_fetch_climate.py</span></a><a href="#s3"><span class="n">3</span><b>Summarise each season</b><span class="f">03_season_indices.py</span></a><a href="#s4"><span class="n">4</span><b>Join back</b><span class="f">04_join_climate.R</span></a></nav>
+<section id="s0"><div class="sh"><span class="big">0</span><div><h2>Install the toolkit</h2><div class="meta"><code>pyproject.toml</code> · Setup · same toolkit and version as the Colab notebooks</div></div></div><div class="chunk"><div class="text"><div class="ct"><span class="cn">0.1</span>Install the toolkit (the Colab <code>%pip install</code> step)</div><p>In Colab you install in a cell: <code>%pip install -q climate-toolkit</code>. Here the toolkit is listed as a dependency of the <code>climate/</code> folder, pinned to version 0.1.0 (the same version the notebooks print). Running <code>uv sync --project climate</code> once installs it, with pandas and pyarrow, into <code>climate/.venv</code>. Every <code>uv run --project climate ...</code> command then uses that environment, so there's no install cell to repeat.</p><div class="ex"><div class="exl">Example</div>Colab: <code>%pip install -q climate-toolkit</code><br>Here: <code>uv sync --project climate</code> (once)</div></div><div class="code"><pre><code><span class="ln">  1</span>[project]
+<span class="ln">  2</span>name = &quot;era-carob-climate&quot;
+<span class="ln">  3</span>version = &quot;0.1.0&quot;
+<span class="ln">  4</span>description = &quot;Season-matched climate linkage for the ERA x Carob merged dataset&quot;
+<span class="ln">  5</span>requires-python = &quot;&gt;=3.10&quot;
+<span class="ln">  6</span>dependencies = [
+<span class="ln">  7</span>    &quot;climate-toolkit==0.1.0&quot;,
+<span class="ln">  8</span>    &quot;pandas&gt;=2.2,&lt;3&quot;,
+<span class="ln">  9</span>    &quot;pyarrow&gt;=15&quot;,
+<span class="ln"> 10</span>]</code></pre></div></div>
+<div class="map">
+<h3>Colab cell → where the same thing happens here</h3>
+<div class="tw"><table>
+<tr><th>Colab notebook</th><th>Toolkit call</th><th>Here</th></tr>
+<tr><td>Session 1 · Install</td><td><code>%pip install -q climate-toolkit</code></td><td><code>pyproject.toml</code> + <code>uv sync</code></td></tr>
+<tr><td>Session 1 · Install</td><td><code>import climate_toolkit as ct</code></td><td>step 2 line 58 · step 3 line 120</td></tr>
+<tr><td>Session 1 · Set up Earth Engine</td><td><code>ee.Authenticate()</code> / <code>ee.Initialize(project=...)</code></td><td><code>earthengine authenticate</code> once · step 2 lines 60–63 · step 3 lines 122–125</td></tr>
+<tr><td>Session 1 · NASA POWER example</td><td><code>ct.fetch_climate_data(source="nasa_power", location_coord, variables, date_from, date_to)</code></td><td>step 2 lines 43–44 (the same call, once per location)</td></tr>
+<tr><td>Session 2 · Module 1 (CHIRPS v3 + AgERA5 default pairing)</td><td><code>ct.fetch_climate_data(source="chirps_v3_daily_rnl" / "agera_5", ...)</code></td><td>step 2 lines 45–48 (<code>--source paired</code>)</td></tr>
+<tr><td>Session 2 · Module 3</td><td><code>ct.evaluate_hazards(crop_name, location_coord, date_from, date_to, ...)</code></td><td>step 3 lines 146–149, adding <code>season_start</code>/<code>season_end</code> = planting/harvest</td></tr>
+</table></div>
+<h3>Colab functions not used, and why</h3>
+<div class="tw"><table>
+<tr><th>Function</th><th>Why not</th></tr>
+<tr><td><code>analyze_climate_statistics</code></td><td>Its season is either detected automatically or fixed to the same calendar dates every year (<code>fixed_season="03-01:05-31"</code>). We need each trial's actual planting and harvest dates.</td></tr>
+<tr><td><code>run_pipeline</code></td><td>Chains the functions above for a handful of sites over the same years. It has the same limitation and is too slow for thousands of sites.</td></tr>
+<tr><td><code>compare_climate_periods</code></td><td>Compares one year with a baseline. Useful later if we add anomalies, but not part of the agreed indices.</td></tr>
+<tr><td><code>compare_climate_sources</code>, <code>download_station_data</code>, <code>compare_station_to_grids</code></td><td>For choosing or checking a data source. Could be used once to justify the CHIRPS + ERA5-Land choice, but not per season.</td></tr>
+</table></div>
+</div>
+</section><section id="s1"><div class="sh"><span class="big">1</span><div><h2>Find the seasons</h2><div class="meta"><code>01_export_seasons.R</code> · R · merged table → list of unique seasons + completeness report</div></div></div><div class="chunk"><div class="text"><div class="ct"><span class="cn">1.1</span>Load packages and the merged data</div><p>Loads <code>dplyr</code>. If <code>merged</code> isn't already in your R session, it runs Cedric's two scripts first (<code>era_carob.R</code> then <code>era_carob_merge.R</code>) to build it.</p></div><div class="code"><pre><code><span class="ln"> 16</span>library(dplyr)
+<span class="ln"> 17</span>
+<span class="ln"> 18</span>if (!exists(&quot;merged&quot;)) {
+<span class="ln"> 19</span>  source(&quot;script/era_carob.R&quot;)
+<span class="ln"> 20</span>  source(&quot;script/era_carob_merge.R&quot;)
+<span class="ln"> 21</span>}</code></pre></div></div><div class="chunk"><div class="text"><div class="ct"><span class="cn">1.2</span>Set the output folder and the season-length limits</div><p>All outputs go to <code>climate/data/</code>. A planting-to-harvest gap shorter than 30 days or longer than 400 days is treated as a data error, not a real season.</p></div><div class="code"><pre><code><span class="ln"> 23</span>out_dir &lt;- &quot;climate/data&quot;
+<span class="ln"> 24</span>dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
+<span class="ln"> 25</span>
+<span class="ln"> 26</span><span class="c"># Plausible season length (days, planting → harvest). Outside this range the</span>
+<span class="ln"> 27</span><span class="c"># pair is treated as a data error rather than a season.</span>
+<span class="ln"> 28</span>MIN_SEASON_DAYS &lt;- 30
+<span class="ln"> 29</span>MAX_SEASON_DAYS &lt;- 400</code></pre></div></div><div class="chunk"><div class="text"><div class="ct"><span class="cn">1.3</span>Turn date text into real dates</div><p>Accepts only full dates written <code>YYYY-MM-DD</code>. Anything partial (<code>2015</code>, <code>2015-03</code>) or missing becomes NA, because the agreed rule is exact dates only.<br><br>It also catches one possible upstream problem. <code>era_carob.R</code> line 140 strips the date type from the ERA columns. If they had been R dates, they'd now be numbers such as <code>17532</code> (days since 1 Jan 1970). This turns those back into dates and counts how many it fixed.</p><div class="ex"><div class="exl">Example</div><code>"2019-03-15"</code> → 15 Mar 2019<br><code>"17970"</code> → 15 Mar 2019 (counted)<br><code>"2019-03"</code> → NA<br><code>"2019"</code> → NA</div></div><div class="code"><pre><code><span class="ln"> 35</span>parse_full_date &lt;- function(x) {
+<span class="ln"> 36</span>  x &lt;- trimws(as.character(x))
+<span class="ln"> 37</span>  iso &lt;- grepl(&quot;^\\d{4}-\\d{2}-\\d{2}$&quot;, x)
+<span class="ln"> 38</span>  daycount &lt;- grepl(&quot;^\\d{4,5}$&quot;, x) &amp; suppressWarnings(as.numeric(x)) &gt; 3000
+<span class="ln"> 39</span>  out &lt;- rep(as.Date(NA), length(x))
+<span class="ln"> 40</span>  out[iso] &lt;- as.Date(x[iso], format = &quot;%Y-%m-%d&quot;)
+<span class="ln"> 41</span>  out[daycount] &lt;- as.Date(as.numeric(x[daycount]), origin = &quot;1970-01-01&quot;)
+<span class="ln"> 42</span>  attr(out, &quot;n_daycount&quot;) &lt;- sum(daycount, na.rm = TRUE)
+<span class="ln"> 43</span>  out
+<span class="ln"> 44</span>}</code></pre></div></div><div class="chunk"><div class="text"><div class="ct"><span class="cn">1.4</span>Parse dates, coordinates and season length for every row</div><p>Runs the date parser on planting and harvest dates, prints how many day-count dates were fixed, turns latitude/longitude into numbers, and computes season length in days (harvest − planting).</p></div><div class="code"><pre><code><span class="ln"> 46</span>pd &lt;- parse_full_date(merged$planting_date)
+<span class="ln"> 47</span>hd &lt;- parse_full_date(merged$harvest_date)
+<span class="ln"> 48</span>cat(&quot;Day-count dates recovered — planting:&quot;, attr(pd, &quot;n_daycount&quot;),
+<span class="ln"> 49</span>    &quot;| harvest:&quot;, attr(hd, &quot;n_daycount&quot;), &quot;\n&quot;)
+<span class="ln"> 50</span>
+<span class="ln"> 51</span>lat &lt;- suppressWarnings(as.numeric(merged$latitude))
+<span class="ln"> 52</span>lon &lt;- suppressWarnings(as.numeric(merged$longitude))
+<span class="ln"> 53</span>len &lt;- as.numeric(hd - pd)</code></pre></div></div><div class="chunk"><div class="text"><div class="ct"><span class="cn">1.5</span>Give every row a status</div><p>Checks each row in order and stops at the first problem. Only rows that pass every check get <code>ok</code> and move on. The others keep a reason code, so we can see exactly why they were left out.</p><div class="ex"><div class="exl">Example</div>No coordinates → <code>no_valid_coords</code><br>Planting 2019-03-15, harvest 2019-04-01 (17 days) → <code>season_too_short</code><br>Planting 2019-03-15, harvest 2019-07-20 → <code>ok</code></div></div><div class="code"><pre><code><span class="ln"> 55</span>status &lt;- case_when(
+<span class="ln"> 56</span>  is.na(lat) | is.na(lon) | abs(lat) &gt; 90 | abs(lon) &gt; 180 ~ &quot;no_valid_coords&quot;,
+<span class="ln"> 57</span>  is.na(merged$planting_date) &amp; is.na(merged$harvest_date) ~ &quot;no_dates&quot;,
+<span class="ln"> 58</span>  is.na(pd) &amp; is.na(hd) ~ &quot;both_dates_partial&quot;,
+<span class="ln"> 59</span>  is.na(pd) ~ &quot;planting_missing_or_partial&quot;,
+<span class="ln"> 60</span>  is.na(hd) ~ &quot;harvest_missing_or_partial&quot;,
+<span class="ln"> 61</span>  len &lt; MIN_SEASON_DAYS ~ &quot;season_too_short&quot;,
+<span class="ln"> 62</span>  len &gt; MAX_SEASON_DAYS ~ &quot;season_too_long&quot;,
+<span class="ln"> 63</span>  TRUE ~ &quot;ok&quot;
+<span class="ln"> 64</span>)</code></pre></div></div><div class="chunk"><div class="text"><div class="ct"><span class="cn">1.6</span>Write the date-completeness report</div><p>Counts rows per status, separately for ERA and Carob, with percentages. Saved as <code>date_completeness.csv</code> and printed. This is the first thing to look at after a run: it shows how many rows the exact-dates rule keeps.</p></div><div class="code"><pre><code><span class="ln"> 66</span>completeness &lt;- data.frame(source = merged$source, status = status) %&gt;%
+<span class="ln"> 67</span>  count(source, status, name = &quot;n_rows&quot;) %&gt;%
+<span class="ln"> 68</span>  group_by(source) %&gt;%
+<span class="ln"> 69</span>  mutate(pct = round(100 * n_rows / sum(n_rows), 1)) %&gt;%
+<span class="ln"> 70</span>  ungroup()
+<span class="ln"> 71</span>write.csv(completeness, file.path(out_dir, &quot;date_completeness.csv&quot;), row.names = FALSE)
+<span class="ln"> 72</span>print(completeness, n = Inf)</code></pre></div></div><div class="chunk"><div class="text"><div class="ct"><span class="cn">1.7</span>Collapse to unique site-seasons</div><p>Keeps the <code>ok</code> rows and rounds coordinates to 4 decimals (about 11 m). Rows sharing the same location + planting date + harvest date are one season, because they need the same climate. Many rows (treatments, reps, outcomes) share one season. For each season it records the crops, whether it came from ERA or Carob, how many rows it covers, and an ID like <code>S000001</code>.</p><div class="ex"><div class="exl">Example</div>12 rows of a maize trial at one site with the same dates → <b>1</b> season, <code>n_rows = 12</code></div></div><div class="code"><pre><code><span class="ln"> 74</span>keep &lt;- status == &quot;ok&quot;
+<span class="ln"> 75</span>seasons &lt;- data.frame(
+<span class="ln"> 76</span>  latitude = round(lat[keep], 4),
+<span class="ln"> 77</span>  longitude = round(lon[keep], 4),
+<span class="ln"> 78</span>  planting_date = pd[keep],
+<span class="ln"> 79</span>  harvest_date = hd[keep],
+<span class="ln"> 80</span>  crop = merged$crop[keep],
+<span class="ln"> 81</span>  source = merged$source[keep]
+<span class="ln"> 82</span>) %&gt;%
+<span class="ln"> 83</span>  group_by(latitude, longitude, planting_date, harvest_date) %&gt;%
+<span class="ln"> 84</span>  summarise(
+<span class="ln"> 85</span>    crops = paste(sort(unique(na.omit(crop))), collapse = &quot;;&quot;),
+<span class="ln"> 86</span>    sources = paste(sort(unique(source)), collapse = &quot;;&quot;),
+<span class="ln"> 87</span>    n_rows = n(),
+<span class="ln"> 88</span>    .groups = &quot;drop&quot;
+<span class="ln"> 89</span>  ) %&gt;%
+<span class="ln"> 90</span>  mutate(season_id = sprintf(&quot;S%06d&quot;, row_number()))
+<span class="ln"> 91</span>
+<span class="ln"> 92</span>write.csv(seasons, file.path(out_dir, &quot;site_seasons.csv&quot;), row.names = FALSE)</code></pre></div></div><div class="chunk"><div class="text"><div class="ct"><span class="cn">1.8</span>Print a summary</div><p>Prints how many rows have usable seasons, how many unique seasons and locations there are, and the range of planting dates. That range decides which climate sources can cover the data.</p></div><div class="code"><pre><code><span class="ln"> 94</span>cat(&quot;\nRows with usable seasons:&quot;, sum(keep), &quot;of&quot;, nrow(merged), &quot;\n&quot;)
+<span class="ln"> 95</span>cat(&quot;Unique site-seasons:     &quot;, nrow(seasons), &quot;\n&quot;)
+<span class="ln"> 96</span>cat(&quot;Unique locations:        &quot;, nrow(distinct(seasons, latitude, longitude)), &quot;\n&quot;)
+<span class="ln"> 97</span>cat(&quot;Planting date range:     &quot;, format(range(seasons$planting_date)), &quot;\n&quot;)</code></pre></div></div></section><section id="s2"><div class="sh"><span class="big">2</span><div><h2>Download climate</h2><div class="meta"><code>02_fetch_climate.py</code> · Python · season list → one daily climate file per location</div></div></div><div class="chunk"><div class="text"><div class="ct"><span class="cn">2.1</span>Settings</div><p>The download starts 30 days before planting, so the pre-planting window is covered. Three daily variables are fetched: rainfall, maximum temperature and minimum temperature. Requests are clipped to the earliest date each source has (1981).</p></div><div class="code"><pre><code><span class="ln"> 32</span>DATA = Path(&quot;climate/data&quot;)
+<span class="ln"> 33</span>PRE_PLANTING_DAYS = 30  <span class="c"># must match 03_season_indices.py</span>
+<span class="ln"> 34</span>VARIABLES = [&quot;precipitation&quot;, &quot;max_temperature&quot;, &quot;min_temperature&quot;]
+<span class="ln"> 35</span>
+<span class="ln"> 36</span><span class="c"># Earliest date each source covers; requests are clipped to it.</span>
+<span class="ln"> 37</span>SOURCE_START = {&quot;nasa_power&quot;: date(1981, 1, 1), &quot;paired&quot;: date(1981, 1, 1)}</code></pre></div></div><div class="chunk"><div class="text"><div class="ct"><span class="cn">2.2</span>Download one location</div><p>Calls the toolkit for one point and one date range.<br><b>nasa_power</b>: one call, no login needed (what we use now).<br><b>paired</b>: two calls, CHIRPS v3 for rainfall and ERA5-Land for temperature, joined by date. Needs Earth Engine.</p></div><div class="code"><pre><code><span class="ln"> 40</span>def fetch_location(ct, source: str, lat: float, lon: float, start: date, end: date) -&gt; pd.DataFrame:
+<span class="ln"> 41</span>    kw = dict(location_coord=(lat, lon), date_from=start, date_to=end, verbose=False,
+<span class="ln"> 42</span>              cache_dir=str(DATA / &quot;toolkit_cache&quot;))
+<span class="ln"> 43</span>    if source == &quot;nasa_power&quot;:
+<span class="ln"> 44</span>        return ct.fetch_climate_data(source=&quot;nasa_power&quot;, variables=VARIABLES, **kw)
+<span class="ln"> 45</span>    if source == &quot;paired&quot;:
+<span class="ln"> 46</span>        rain = ct.fetch_climate_data(source=&quot;chirps_v3_daily_rnl&quot;, variables=[&quot;precipitation&quot;], **kw)
+<span class="ln"> 47</span>        temp = ct.fetch_climate_data(source=&quot;agera_5&quot;, variables=VARIABLES[1:], **kw)
+<span class="ln"> 48</span>        return rain.merge(temp, on=&quot;date&quot;, how=&quot;outer&quot;)
+<span class="ln"> 49</span>    raise ValueError(f&quot;Unknown source {source!r}&quot;)</code></pre></div></div><div class="chunk"><div class="text"><div class="ct"><span class="cn">2.3</span>Import the toolkit, read the options, log in if needed</div><p>Line 58 is the Colab <code>import climate_toolkit as ct</code> cell. <code>--source</code> picks the data source. <code>--limit 20</code> processes only the first 20 locations, for testing. For <code>paired</code> it connects to Earth Engine with your project ID, the same as the Colab <code>ee.Initialize(project=GCP_PROJECT_ID)</code> cell. The browser sign-in (<code>ee.Authenticate()</code>) is done once in the terminal with <code>earthengine authenticate</code>.</p></div><div class="code"><pre><code><span class="ln"> 53</span>    ap = argparse.ArgumentParser()
+<span class="ln"> 54</span>    ap.add_argument(&quot;--source&quot;, default=&quot;nasa_power&quot;, choices=[&quot;nasa_power&quot;, &quot;paired&quot;])
+<span class="ln"> 55</span>    ap.add_argument(&quot;--limit&quot;, type=int, default=None, help=&quot;only the first N locations (testing)&quot;)
+<span class="ln"> 56</span>    args = ap.parse_args()
+<span class="ln"> 57</span>
+<span class="ln"> 58</span>    import climate_toolkit as ct
+<span class="ln"> 59</span>
+<span class="ln"> 60</span>    if args.source == &quot;paired&quot;:
+<span class="ln"> 61</span>        import ee
+<span class="ln"> 62</span>
+<span class="ln"> 63</span>        ee.Initialize(project=os.environ[&quot;GCP_PROJECT_ID&quot;])</code></pre></div></div><div class="chunk"><div class="text"><div class="ct"><span class="cn">2.4</span>Work out each location's date range</div><p>The toolkit can't take a different date range per site, so we group seasons by location. For each one we take the earliest planting and the latest harvest. That gives one download per location instead of one per season.</p><div class="ex"><div class="exl">Example</div>One site with seasons in 2015, 2016 and 2017 → one download from 30 days before the 2015 planting to the 2017 harvest</div></div><div class="code"><pre><code><span class="ln"> 65</span>    seasons = pd.read_csv(DATA / &quot;site_seasons.csv&quot;, parse_dates=[&quot;planting_date&quot;, &quot;harvest_date&quot;])
+<span class="ln"> 66</span>    locs = (
+<span class="ln"> 67</span>        seasons.groupby([&quot;latitude&quot;, &quot;longitude&quot;])
+<span class="ln"> 68</span>        .agg(first_planting=(&quot;planting_date&quot;, &quot;min&quot;), last_harvest=(&quot;harvest_date&quot;, &quot;max&quot;))
+<span class="ln"> 69</span>        .reset_index()
+<span class="ln"> 70</span>    )
+<span class="ln"> 71</span>    if args.limit:
+<span class="ln"> 72</span>        locs = locs.head(args.limit)</code></pre></div></div><div class="chunk"><div class="text"><div class="ct"><span class="cn">2.5</span>Prepare the output folder and the log</div><p>Daily data goes to <code>climate/data/daily/&lt;source&gt;/</code>, one file per location. Every attempt is recorded in <code>fetch_log.csv</code>: dates, ok/error, rows, seconds and the error message.</p></div><div class="code"><pre><code><span class="ln"> 74</span>    out_dir = DATA / &quot;daily&quot; / args.source
+<span class="ln"> 75</span>    out_dir.mkdir(parents=True, exist_ok=True)
+<span class="ln"> 76</span>    log_path = DATA / &quot;fetch_log.csv&quot;
+<span class="ln"> 77</span>    new_log = not log_path.exists()
+<span class="ln"> 78</span>    with open(log_path, &quot;a&quot;, newline=&quot;&quot;) as fh:
+<span class="ln"> 79</span>        log = csv.writer(fh)
+<span class="ln"> 80</span>        if new_log:
+<span class="ln"> 81</span>            log.writerow([&quot;source&quot;, &quot;latitude&quot;, &quot;longitude&quot;, &quot;date_from&quot;, &quot;date_to&quot;, &quot;status&quot;, &quot;rows&quot;, &quot;seconds&quot;, &quot;message&quot;])</code></pre></div></div><div class="chunk"><div class="text"><div class="ct"><span class="cn">2.6</span>Loop over locations, skipping finished ones</div><p>If a location's file already exists, it's skipped. So if the run stops halfway, re-running continues where it left off. If a location's whole range falls before the source starts (1981), that's logged and it moves on.</p></div><div class="code"><pre><code><span class="ln"> 83</span>        for i, r in enumerate(locs.itertuples(index=False), 1):
+<span class="ln"> 84</span>            path = out_dir / f&quot;{r.latitude:.4f}_{r.longitude:.4f}.parquet&quot;
+<span class="ln"> 85</span>            if path.exists():
+<span class="ln"> 86</span>                continue
+<span class="ln"> 87</span>            start = max((r.first_planting - timedelta(days=PRE_PLANTING_DAYS)).date(), SOURCE_START[args.source])
+<span class="ln"> 88</span>            end = r.last_harvest.date()
+<span class="ln"> 89</span>            t0 = time.time()
+<span class="ln"> 90</span>            if end &lt; start:
+<span class="ln"> 91</span>                log.writerow([args.source, r.latitude, r.longitude, start, end, &quot;before_source_coverage&quot;, 0, 0, &quot;&quot;])
+<span class="ln"> 92</span>                continue</code></pre></div></div><div class="chunk"><div class="text"><div class="ct"><span class="cn">2.7</span>Download, save, log</div><p>Downloads the location's data and saves it. If the download fails, it logs the error and carries on, so one bad location doesn't stop thousands of others. Prints progress as it goes.</p><div class="ex"><div class="exl">Example</div><code>[1/2] -1.2860,36.8170 2019-02-13..2020-02-10 (5.6s)</code></div></div><div class="code"><pre><code><span class="ln"> 93</span>            try:
+<span class="ln"> 94</span>                df = fetch_location(ct, args.source, r.latitude, r.longitude, start, end)
+<span class="ln"> 95</span>                df[&quot;date&quot;] = pd.to_datetime(df[&quot;date&quot;])
+<span class="ln"> 96</span>                df.to_parquet(path, index=False)
+<span class="ln"> 97</span>                log.writerow([args.source, r.latitude, r.longitude, start, end, &quot;ok&quot;, len(df), round(time.time() - t0, 1), &quot;&quot;])
+<span class="ln"> 98</span>            except Exception as exc:  <span class="c"># keep going; failures are reviewed from the log</span>
+<span class="ln"> 99</span>                log.writerow([args.source, r.latitude, r.longitude, start, end, &quot;error&quot;, 0, round(time.time() - t0, 1), str(exc)[:300]])
+<span class="ln">100</span>            fh.flush()
+<span class="ln">101</span>            print(f&quot;[{i}/{len(locs)}] {r.latitude:.4f},{r.longitude:.4f} {start}..{end} ({time.time() - t0:.1f}s)&quot;)</code></pre></div></div></section><section id="s3"><div class="sh"><span class="big">3</span><div><h2>Summarise each season</h2><div class="meta"><code>03_season_indices.py</code> · Python · daily files → numbers per season (+ hazards)</div></div></div><div class="chunk"><div class="text"><div class="ct"><span class="cn">3.1</span>Definitions (the thresholds we agreed)</div><p>A day with at least 1 mm is a <b>rainy day</b>, anything less is a <b>dry day</b>. Hot days are counted above 30 °C and 35 °C. Growing degree days use a base of 10 °C for all crops. If less than 90% of a window's days have data, its numbers are left blank rather than calculated from gaps.</p></div><div class="code"><pre><code><span class="ln"> 37</span><span class="c"># Index definitions — agreed defaults, change here only.</span>
+<span class="ln"> 38</span>PRE_PLANTING_DAYS = 30  <span class="c"># must match 02_fetch_climate.py</span>
+<span class="ln"> 39</span>RAIN_DAY_MM = 1.0  <span class="c"># a day with &gt;= this is a rainy day; below it is dry</span>
+<span class="ln"> 40</span>HOT_DAY_C = (30.0, 35.0)  <span class="c"># Tmax thresholds counted</span>
+<span class="ln"> 41</span>GDD_BASE_C = 10.0  <span class="c"># generic base; crop-specific bases are a later refinement</span>
+<span class="ln"> 42</span>MIN_COVERAGE = 0.9  <span class="c"># share of window days with data; below -&gt; indices set NA</span></code></pre></div></div><div class="chunk"><div class="text"><div class="ct"><span class="cn">3.2</span>Match our crop names to the toolkit's 7 crops</div><p>The toolkit's hazard check only knows these 7 crops. This maps the merged data's crop names onto them. <code>common bean</code> → Beans, <code>pearl millet</code> → Millet. Any other crop gets no hazard check.</p></div><div class="code"><pre><code><span class="ln"> 45</span>HAZARD_CROPS = {
+<span class="ln"> 46</span>    r&quot;^maize$&quot;: &quot;Maize&quot;,
+<span class="ln"> 47</span>    r&quot;bean&quot;: &quot;Beans&quot;,
+<span class="ln"> 48</span>    r&quot;^cassava$&quot;: &quot;Cassava&quot;,
+<span class="ln"> 49</span>    r&quot;groundnut|peanut&quot;: &quot;Groundnuts&quot;,
+<span class="ln"> 50</span>    r&quot;millet&quot;: &quot;Millet&quot;,
+<span class="ln"> 51</span>    r&quot;^rice$&quot;: &quot;Rice&quot;,
+<span class="ln"> 52</span>    r&quot;^sorghum$&quot;: &quot;Sorghum&quot;,
+<span class="ln"> 53</span>}</code></pre></div></div><div class="chunk"><div class="text"><div class="ct"><span class="cn">3.3</span>Longest run (for dry spells)</div><p>A small helper that counts the longest run of consecutive days meeting a condition. Here that's the longest dry spell.</p><div class="ex"><div class="exl">Example</div>rain: 0, 0, 5, 0, 0, 0, 2 → longest dry run = <b>3</b> days</div></div><div class="code"><pre><code><span class="ln"> 56</span>def max_run(mask: np.ndarray) -&gt; int:
+<span class="ln"> 57</span>    best = cur = 0
+<span class="ln"> 58</span>    for v in mask:
+<span class="ln"> 59</span>        cur = cur + 1 if v else 0
+<span class="ln"> 60</span>        best = max(best, cur)
+<span class="ln"> 61</span>    return best</code></pre></div></div><div class="chunk"><div class="text"><div class="ct"><span class="cn">3.4</span>Calculate the numbers for one window</div><p>Given a slice of daily data, it first checks coverage. Then it calculates rainfall total, rainy days and mean Tmax/Tmin. For the <b>season</b> window it also adds mean temperature, longest dry spell, days above 30 °C and 35 °C, and growing degree days. For the 30-day <b>pre-planting</b> window it keeps just the basics, prefixed <code>pre_</code>.<br><br><b>GDD</b> = the sum over days of (mean temperature − 10), counting 0 on days below 10 °C.</p><div class="ex"><div class="exl">Example</div>Test season S000001 (Nairobi, 15 Mar – 20 Jul 2019): rain 146.4 mm, 36 rainy days, longest dry spell 24 days, Tmax 28.3 °C, 37 days &gt; 30 °C, GDD 1500</div></div><div class="code"><pre><code><span class="ln"> 64</span>def window_indices(w: pd.DataFrame, n_days: int, prefix: str = &quot;&quot;) -&gt; dict:
+<span class="ln"> 65</span>    p = w[&quot;precipitation&quot;].to_numpy(dtype=float)
+<span class="ln"> 66</span>    tx = w[&quot;max_temperature&quot;].to_numpy(dtype=float)
+<span class="ln"> 67</span>    tn = w[&quot;min_temperature&quot;].to_numpy(dtype=float)
+<span class="ln"> 68</span>    tm = (tx + tn) / 2
+<span class="ln"> 69</span>    coverage = np.isfinite(p).sum() / n_days if n_days else 0.0
+<span class="ln"> 70</span>    out = {f&quot;{prefix}coverage&quot;: round(coverage, 3)}
+<span class="ln"> 71</span>    if coverage &lt; MIN_COVERAGE:
+<span class="ln"> 72</span>        return out
+<span class="ln"> 73</span>    out |= {
+<span class="ln"> 74</span>        f&quot;{prefix}rain_total_mm&quot;: round(np.nansum(p), 1),
+<span class="ln"> 75</span>        f&quot;{prefix}rainy_days&quot;: int((p &gt;= RAIN_DAY_MM).sum()),
+<span class="ln"> 76</span>        f&quot;{prefix}tmax_mean&quot;: round(np.nanmean(tx), 2),
+<span class="ln"> 77</span>        f&quot;{prefix}tmin_mean&quot;: round(np.nanmean(tn), 2),
+<span class="ln"> 78</span>    }
+<span class="ln"> 79</span>    if prefix:  <span class="c"># pre-planting: a short window, keep it to the basics</span>
+<span class="ln"> 80</span>        return out
+<span class="ln"> 81</span>    out |= {
+<span class="ln"> 82</span>        &quot;tmean_mean&quot;: round(np.nanmean(tm), 2),
+<span class="ln"> 83</span>        &quot;max_dry_spell_days&quot;: max_run(p &lt; RAIN_DAY_MM),
+<span class="ln"> 84</span>        **{f&quot;days_tmax_gt{int(t)}&quot;: int((tx &gt; t).sum()) for t in HOT_DAY_C},
+<span class="ln"> 85</span>        &quot;gdd&quot;: round(np.nansum(np.clip(tm - GDD_BASE_C, 0, None)), 0),
+<span class="ln"> 86</span>    }
+<span class="ln"> 87</span>    return out</code></pre></div></div><div class="chunk"><div class="text"><div class="ct"><span class="cn">3.5</span>Cut each season out of the location's daily data</div><p>For each location, opens its daily file once. For each of its seasons, it slices out <b>planting → harvest</b> (both days included) and the <b>30 days before planting</b> (planting day not included), then runs the window calculation on both. The result is one row per season.</p><div class="ex"><div class="exl">Example</div>Planting 15 Mar → pre-planting window 13 Feb – 14 Mar, season 15 Mar – 20 Jul (128 days)</div></div><div class="code"><pre><code><span class="ln"> 90</span>def season_climate(seasons: pd.DataFrame, source: str) -&gt; pd.DataFrame:
+<span class="ln"> 91</span>    rows = []
+<span class="ln"> 92</span>    for (lat, lon), grp in seasons.groupby([&quot;latitude&quot;, &quot;longitude&quot;]):
+<span class="ln"> 93</span>        path = DATA / &quot;daily&quot; / source / f&quot;{lat:.4f}_{lon:.4f}.parquet&quot;
+<span class="ln"> 94</span>        if not path.exists():
+<span class="ln"> 95</span>            continue
+<span class="ln"> 96</span>        daily = pd.read_parquet(path).set_index(&quot;date&quot;).sort_index()
+<span class="ln"> 97</span>        for s in grp.itertuples(index=False):
+<span class="ln"> 98</span>            season = daily.loc[s.planting_date : s.harvest_date]
+<span class="ln"> 99</span>            pre_start = s.planting_date - timedelta(days=PRE_PLANTING_DAYS)
+<span class="ln">100</span>            pre = daily.loc[pre_start : s.planting_date - timedelta(days=1)]
+<span class="ln">101</span>            n_season = (s.harvest_date - s.planting_date).days + 1
+<span class="ln">102</span>            rows.append({
+<span class="ln">103</span>                &quot;season_id&quot;: s.season_id,
+<span class="ln">104</span>                &quot;climate_source&quot;: source,
+<span class="ln">105</span>                &quot;season_length_days&quot;: n_season,
+<span class="ln">106</span>                **window_indices(season, n_season),
+<span class="ln">107</span>                **window_indices(pre, PRE_PLANTING_DAYS, prefix=&quot;pre_&quot;),
+<span class="ln">108</span>            })
+<span class="ln">109</span>    return pd.DataFrame(rows)</code></pre></div></div><div class="chunk"><div class="text"><div class="ct"><span class="cn">3.6</span>Look up the toolkit crop</div><p>Uses the mapping above to find the toolkit crop for a crop name, or nothing if the toolkit doesn't support it.</p></div><div class="code"><pre><code><span class="ln">112</span>def toolkit_crop(crop: str) -&gt; str | None:
+<span class="ln">113</span>    for pat, name in HAZARD_CROPS.items():
+<span class="ln">114</span>        if re.search(pat, crop.strip().lower()):
+<span class="ln">115</span>            return name
+<span class="ln">116</span>    return None</code></pre></div></div><div class="chunk"><div class="text"><div class="ct"><span class="cn">3.7</span>Hazards: set up and resume</div><p>Only runs with <code>--hazards</code>. Picks the data source for the toolkit. Then it reads which season × crop pairs are already done, so a re-run continues instead of starting over. Each call takes about 17 seconds, so this matters.</p></div><div class="code"><pre><code><span class="ln">119</span>def season_hazards(seasons: pd.DataFrame, source: str) -&gt; None:
+<span class="ln">120</span>    import climate_toolkit as ct
+<span class="ln">121</span>
+<span class="ln">122</span>    if source == &quot;paired&quot;:
+<span class="ln">123</span>        import ee
+<span class="ln">124</span>
+<span class="ln">125</span>        ee.Initialize(project=os.environ[&quot;GCP_PROJECT_ID&quot;])
+<span class="ln">126</span>        src = dict(source=&quot;paired&quot;, precip_source=&quot;chirps_v3_daily_rnl&quot;, temp_source=&quot;agera_5&quot;)
+<span class="ln">127</span>    else:
+<span class="ln">128</span>        src = dict(source=source)
+<span class="ln">129</span>
+<span class="ln">130</span>    <span class="c"># Append-only JSON lines (rows differ in which stats the toolkit returns),</span>
+<span class="ln">131</span>    <span class="c"># flattened to CSV at the end.</span>
+<span class="ln">132</span>    log = DATA / &quot;season_hazards.jsonl&quot;
+<span class="ln">133</span>    done = set()
+<span class="ln">134</span>    if log.exists():
+<span class="ln">135</span>        prev = pd.read_json(log, lines=True)
+<span class="ln">136</span>        done = set(zip(prev.season_id, prev.crop))</code></pre></div></div><div class="chunk"><div class="text"><div class="ct"><span class="cn">3.8</span>Hazards: one toolkit call per season × crop</div><p>For every supported crop in every season, it asks the toolkit's hazard check to use exactly that season's planting and harvest dates. It keeps the season statistics (dry days NDD, water-stress days NDWS, waterlogged days NDWL0, heat days NTx35/40, WRSI and so on) plus the toolkit's stress rating for each. Errors are recorded and it moves on. Each result is saved straight away.</p><div class="ex"><div class="exl">Example</div>S000001 maize: NDD 92 (<i>extreme_stress</i>), NTx35 0 (<i>no_stress</i>), WRSI 14.0</div></div><div class="code"><pre><code><span class="ln">138</span>    for s in seasons.itertuples(index=False):
+<span class="ln">139</span>        for crop in str(s.crops).split(&quot;;&quot;):
+<span class="ln">140</span>            tk = toolkit_crop(crop)
+<span class="ln">141</span>            if tk is None or (s.season_id, crop) in done:
+<span class="ln">142</span>                continue
+<span class="ln">143</span>            start, end = s.planting_date.strftime(&quot;%Y-%m-%d&quot;), s.harvest_date.strftime(&quot;%Y-%m-%d&quot;)
+<span class="ln">144</span>            row = {&quot;season_id&quot;: s.season_id, &quot;crop&quot;: crop, &quot;toolkit_crop&quot;: tk, &quot;climate_source&quot;: source}
+<span class="ln">145</span>            try:
+<span class="ln">146</span>                res = ct.evaluate_hazards(
+<span class="ln">147</span>                    crop_name=tk, location_coord=(s.latitude, s.longitude),
+<span class="ln">148</span>                    date_from=start, date_to=end, season_start=start, season_end=end, **src,
+<span class="ln">149</span>                )
+<span class="ln">150</span>                if &quot;error&quot; in res:
+<span class="ln">151</span>                    row[&quot;error&quot;] = str(res[&quot;error&quot;])[:300]
+<span class="ln">152</span>                else:
+<span class="ln">153</span>                    block = (res.get(&quot;assessments&quot;) or [res])[0]
+<span class="ln">154</span>                    stats = block.get(&quot;season_statistics&quot;) or {}
+<span class="ln">155</span>                    row |= {k: v for k, v in stats.items() if np.isscalar(v)}
+<span class="ln">156</span>                    for k, v in (block.get(&quot;hazard_evaluation&quot;) or {}).items():
+<span class="ln">157</span>                        if isinstance(v, dict) and &quot;status&quot; in v:
+<span class="ln">158</span>                            row[f&quot;{k}_status&quot;] = v[&quot;status&quot;]
+<span class="ln">159</span>            except Exception as exc:
+<span class="ln">160</span>                row[&quot;error&quot;] = str(exc)[:300]
+<span class="ln">161</span>            with open(log, &quot;a&quot;, encoding=&quot;utf-8&quot;) as fh:
+<span class="ln">162</span>                fh.write(json.dumps(row, default=str) + &quot;\n&quot;)</code></pre></div></div><div class="chunk"><div class="text"><div class="ct"><span class="cn">3.9</span>Hazards: write the table</div><p>Turns all saved hazard results into <code>season_hazards.csv</code>, one row per season × crop.</p></div><div class="code"><pre><code><span class="ln">164</span>    if log.exists():
+<span class="ln">165</span>        pd.read_json(log, lines=True).to_csv(DATA / &quot;season_hazards.csv&quot;, index=False)</code></pre></div></div><div class="chunk"><div class="text"><div class="ct"><span class="cn">3.10</span>Run it</div><p>Reads the seasons, calculates the season numbers, saves <code>season_climate.csv</code> and prints how many seasons got climate. Then it runs hazards if asked.</p><div class="ex"><div class="exl">Example</div><code>season_climate.csv: 3 of 3 seasons</code></div></div><div class="code"><pre><code><span class="ln">168</span>def main() -&gt; None:
+<span class="ln">169</span>    ap = argparse.ArgumentParser()
+<span class="ln">170</span>    ap.add_argument(&quot;--source&quot;, default=&quot;nasa_power&quot;, choices=[&quot;nasa_power&quot;, &quot;paired&quot;])
+<span class="ln">171</span>    ap.add_argument(&quot;--hazards&quot;, action=&quot;store_true&quot;)
+<span class="ln">172</span>    args = ap.parse_args()
+<span class="ln">173</span>
+<span class="ln">174</span>    seasons = pd.read_csv(DATA / &quot;site_seasons.csv&quot;, parse_dates=[&quot;planting_date&quot;, &quot;harvest_date&quot;])
+<span class="ln">175</span>    clim = season_climate(seasons, args.source)
+<span class="ln">176</span>    clim.to_csv(DATA / &quot;season_climate.csv&quot;, index=False)
+<span class="ln">177</span>    print(f&quot;season_climate.csv: {len(clim)} of {len(seasons)} seasons&quot;)
+<span class="ln">178</span>    if args.hazards:
+<span class="ln">179</span>        season_hazards(seasons, args.source)</code></pre></div></div></section><section id="s4"><div class="sh"><span class="big">4</span><div><h2>Join back</h2><div class="meta"><code>04_join_climate.R</code> · R · season numbers → merged table with climate columns</div></div></div><div class="chunk"><div class="text"><div class="ct"><span class="cn">4.1</span>Load the data</div><p>Loads <code>merged</code> (building it if needed), the season list from step 1 and the season climate from step 3.</p></div><div class="code"><pre><code><span class="ln"> 12</span>library(dplyr)
+<span class="ln"> 13</span>library(arrow)
+<span class="ln"> 14</span>
+<span class="ln"> 15</span>if (!exists(&quot;merged&quot;)) {
+<span class="ln"> 16</span>  source(&quot;script/era_carob.R&quot;)
+<span class="ln"> 17</span>  source(&quot;script/era_carob_merge.R&quot;)
+<span class="ln"> 18</span>}
+<span class="ln"> 19</span>
+<span class="ln"> 20</span>dir_data &lt;- &quot;climate/data&quot;
+<span class="ln"> 21</span>seasons &lt;- read.csv(file.path(dir_data, &quot;site_seasons.csv&quot;), colClasses = c(
+<span class="ln"> 22</span>  planting_date = &quot;Date&quot;, harvest_date = &quot;Date&quot;))
+<span class="ln"> 23</span>clim &lt;- read.csv(file.path(dir_data, &quot;season_climate.csv&quot;))</code></pre></div></div><div class="chunk"><div class="text"><div class="ct"><span class="cn">4.2</span>Same date parser as step 1</div><p>Repeated from step 1 on purpose. The join only works if dates are read exactly the same way both times.</p></div><div class="code"><pre><code><span class="ln"> 26</span>parse_full_date &lt;- function(x) {
+<span class="ln"> 27</span>  x &lt;- trimws(as.character(x))
+<span class="ln"> 28</span>  iso &lt;- grepl(&quot;^\\d{4}-\\d{2}-\\d{2}$&quot;, x)
+<span class="ln"> 29</span>  daycount &lt;- grepl(&quot;^\\d{4,5}$&quot;, x) &amp; suppressWarnings(as.numeric(x)) &gt; 3000
+<span class="ln"> 30</span>  out &lt;- rep(as.Date(NA), length(x))
+<span class="ln"> 31</span>  out[iso] &lt;- as.Date(x[iso], format = &quot;%Y-%m-%d&quot;)
+<span class="ln"> 32</span>  out[daycount] &lt;- as.Date(as.numeric(x[daycount]), origin = &quot;1970-01-01&quot;)
+<span class="ln"> 33</span>  out
+<span class="ln"> 34</span>}</code></pre></div></div><div class="chunk"><div class="text"><div class="ct"><span class="cn">4.3</span>Find each row's season</div><p>For every row in <code>merged</code>, it rebuilds the same location + planting + harvest key and looks up the matching season ID. Rows that didn't pass step 1 find no match and stay blank.</p></div><div class="code"><pre><code><span class="ln"> 36</span>key &lt;- data.frame(
+<span class="ln"> 37</span>  latitude = round(suppressWarnings(as.numeric(merged$latitude)), 4),
+<span class="ln"> 38</span>  longitude = round(suppressWarnings(as.numeric(merged$longitude)), 4),
+<span class="ln"> 39</span>  planting_date = parse_full_date(merged$planting_date),
+<span class="ln"> 40</span>  harvest_date = parse_full_date(merged$harvest_date)
+<span class="ln"> 41</span>) %&gt;%
+<span class="ln"> 42</span>  left_join(select(seasons, season_id, latitude, longitude, planting_date, harvest_date),
+<span class="ln"> 43</span>            by = c(&quot;latitude&quot;, &quot;longitude&quot;, &quot;planting_date&quot;, &quot;harvest_date&quot;))</code></pre></div></div><div class="chunk"><div class="text"><div class="ct"><span class="cn">4.4</span>Add the climate columns</div><p>Attaches the season numbers to every row by season ID. All 12 rows of that maize trial get the same climate values.</p></div><div class="code"><pre><code><span class="ln"> 45</span>merged_climate &lt;- merged
+<span class="ln"> 46</span>merged_climate$season_id &lt;- key$season_id
+<span class="ln"> 47</span>merged_climate &lt;- left_join(merged_climate, clim, by = &quot;season_id&quot;)</code></pre></div></div><div class="chunk"><div class="text"><div class="ct"><span class="cn">4.5</span>Add the hazard columns</div><p>If hazards were run, it adds them too. They match on season <b>and</b> crop, because hazards depend on the crop. Hazard columns are prefixed <code>hz_</code> (e.g. <code>hz_NDD</code>) so they don't get mixed up with our own columns.</p></div><div class="code"><pre><code><span class="ln"> 49</span>hz_path &lt;- file.path(dir_data, &quot;season_hazards.csv&quot;)
+<span class="ln"> 50</span>if (file.exists(hz_path)) {
+<span class="ln"> 51</span>  hz &lt;- read.csv(hz_path) %&gt;% select(-any_of(c(&quot;toolkit_crop&quot;, &quot;climate_source&quot;)))
+<span class="ln"> 52</span>  names(hz)[!names(hz) %in% c(&quot;season_id&quot;, &quot;crop&quot;)] &lt;-
+<span class="ln"> 53</span>    paste0(&quot;hz_&quot;, names(hz)[!names(hz) %in% c(&quot;season_id&quot;, &quot;crop&quot;)])
+<span class="ln"> 54</span>  merged_climate &lt;- left_join(merged_climate, hz, by = c(&quot;season_id&quot;, &quot;crop&quot;))
+<span class="ln"> 55</span>}</code></pre></div></div><div class="chunk"><div class="text"><div class="ct"><span class="cn">4.6</span>Report and save</div><p>Prints how many rows got climate and saves the full table as <code>merged_climate.parquet</code>.</p></div><div class="code"><pre><code><span class="ln"> 57</span>cat(&quot;Rows with season climate:&quot;, sum(!is.na(merged_climate$rain_total_mm)),
+<span class="ln"> 58</span>    &quot;of&quot;, nrow(merged_climate), &quot;\n&quot;)
+<span class="ln"> 59</span>arrow::write_parquet(merged_climate, file.path(dir_data, &quot;merged_climate.parquet&quot;))</code></pre></div></div></section>
+<footer>Generated by <code>climate/docs/build_walkthrough.py</code> from the scripts in <code>climate/</code>. Re-run it after changing a script.</footer>
+</div>
+</body>
+</html>

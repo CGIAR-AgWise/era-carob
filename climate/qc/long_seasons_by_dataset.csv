@@ -1,0 +1,8 @@
+source,dataset_id,uri,eligible_rows,long_rows,pct_long,median_days,max_days,crops,countries,example_planting,example_harvest
+carob,doi_10.25502_gcpv-pc76_d,,21550,5809,27,351,413,cassava,Nigeria,2016-06-02,2017-07-20
+carob,doi_10.25502_2rb2-6439_d,,3752,2984,79.5,366,429,cassava,Nigeria,2015-08-28,2016-10-30
+carob,doi_10.25502_7XQN-BB55_D,,4180,2867,68.6,381,828,cassava,Nigeria; Tanzania,2017-03-03,2019-06-09
+carob,doi_10.25502_P8EQ-C814_D,,3360,1440,42.9,361,401,cassava,Nigeria,2014-10-13,2015-11-18
+carob,doi_10.25502_n3j7-1e64_d,,950,273,28.7,343,458,cassava; maize,Nigeria,2018-05-19,2019-08-20
+carob,doi_10.7910_DVN_ZXH0R8,,2398,12,0.5,153,509,sorghum; wheat,Ethiopia,2014-08-24,2016-01-15
+era,JO0198,10.3389/fpls.2021.693037,36,36,100,395,395,cassava,Kenya; Tanzania,2018-01-01,2019-01-31
