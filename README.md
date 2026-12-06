@@ -23,11 +23,16 @@ remain in the table.
 for the combined file are pending. The reader example runs now with four
 illustrative observations.
 
+For daily rainfall and minimum/maximum temperature at a site, the
+producer can build a matching offline SQLite companion with
+`make daily`. The full trial-period daily companion also awaits
+production extraction.
+
 ### Start here
 
 | What you want to do | Where to start |
 |----|----|
-| Use the merged data | [Open the dataset guide (HTML)](https://htmlpreview.github.io/?https://github.com/peetmate/era-carob/blob/740bbf7440180ecfef364ba7f89646a1767a8649/climate/docs/linkage-guide.html) for the file layout, interpretation and limitations. [Explore one table in R Colab](https://colab.research.google.com/github/peetmate/era-carob/blob/08f84904563a792e10df8dae3de3138e46ab2ea6/climate/colab/join_observation_climate.ipynb). |
+| Use the merged data | [Open the dataset guide (HTML)](https://htmlpreview.github.io/?https://github.com/peetmate/era-carob/blob/5309fea928a43036d8ff8a90ffaa5ca464199f81/climate/docs/linkage-guide.html) for the file layout, interpretation and limitations. [Explore one table in R Colab](https://colab.research.google.com/github/peetmate/era-carob/blob/08068d6b88a41aefaa63b7beaa68e07eb7a44025/climate/colab/join_observation_climate.ipynb). |
 | Look up a field | [Schema and dictionaries](docs/SF-003.md) covers the original fields, weather definitions, units and source mappings. |
 | Reproduce the build | From the repository root, `make candidate` verifies the pinned archives and builds the observations. With the matching extraction, `make dataset CLIMATE_HANDOFF=/path/to/climate.csv` validates the weather and writes the combined RDS beside the candidate. [Dependencies and inputs](#build-and-inspect-the-candidate) · [Climate producer workflow](climate/README.md). |
 
