@@ -1,0 +1,55 @@
+"""Run with Python 3 and pandoc on PATH to rebuild linkage-guide.html."""
+import html
+from pathlib import Path
+import re
+import subprocess
+from urllib.parse import urljoin
+
+DOCS = Path(__file__).resolve().parent
+# Pin linked code, definitions and audit evidence to the documented workflow.
+BASE = "https://github.com/CGIAR-AgWise/era-carob/blob/fbe98c9bb6629f38c6934733f70e352b815148f5/climate/docs/"
+
+
+def repository_link(match):
+    label, target = match.groups()
+    return f"[{label}]({urljoin(BASE, target)})"
+
+
+source = (DOCS / "linkage-guide.md").read_text(encoding="utf-8")
+heading, body = source.split("\n", 1)
+title = html.escape(heading.removeprefix("# "))
+body = re.sub(r"\[([^\]\n]+)\]\(([^)]+)\)", repository_link, body)
+rendered = subprocess.run(
+    ["pandoc", "--from=gfm", "--to=html5", "--section-divs", "--wrap=none"],
+    input=body, capture_output=True, check=True, text=True,
+).stdout
+sections = re.findall(r'<section id="([^"]+)" class="level2">\s*<h2>(.*?)</h2>', rendered)
+contents = "\n".join(f'<li><a href="#{anchor}">{label}</a></li>' for anchor, label in sections)
+style = """
+* { box-sizing: border-box }
+body { margin: 0; background: #fff; color: #192d29; font: 1rem/1.6 system-ui, sans-serif }
+main { max-width: 64rem; margin: auto; padding: 2rem clamp(1rem,4vw,3rem) 5rem }
+h1,h2,h3 { line-height: 1.2; text-wrap: balance }
+h1 { font-size: clamp(2rem,5vw,3.25rem); max-width: 23ch }
+h2 { margin-top: 2.4rem; border-top: 1px solid #bdcfc9; padding-top: 1rem }
+p,li { max-width: 80ch }
+a { color: #005b51; text-underline-offset: .17em }
+nav { border-left: .25rem solid #518778; background: #eff6f3; padding: .8rem 1.2rem }
+nav ul { margin: .3rem 0; padding-left: 1.2rem }
+table { border-collapse: collapse; width: 100%; font-size: .94rem }
+td,th { padding: .55rem .7rem; vertical-align: top; text-align: left; border-bottom: 1px solid #d7e3df }
+th { background: #eaf3ee }
+pre { padding: 1rem; background: #f1f5f3; overflow-x: auto }
+td code { overflow-wrap: anywhere }
+@media (max-width: 40rem) { table { display: block; overflow-x: auto } td { min-width: 8rem } }
+@media print { nav { display: none } main { max-width: none; padding: 0 } tr { break-inside: avoid } }
+"""
+rendered = rendered.replace('<section ', '<nav aria-label="Contents"><strong>On this page</strong><ul>' + contents + '</ul></nav>\n<section ', 1)
+page = f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{title}</title><style>{style}</style></head>
+<body><main><h1>{title}</h1>
+{rendered}
+</main></body></html>
+"""
+(DOCS / "linkage-guide.html").write_text(page, encoding="utf-8")
