@@ -3,9 +3,8 @@ audit/check_climate.R validates (see audit/RELEASE.md, "Climate handoff").
 
 Run from the repo root after climate/run_climate.py:
   uv run --project climate python climate/build_handoff.py
-Then:
-  Rscript audit/check_climate.R <candidate.rds> climate/data/climate.csv \
-      climate/feature_windows.csv climate/data/coverage.csv
+The CLI also validates the handoff and writes era-carob-climate.rds beside the
+source candidate in SF001_INPUTS (default downloaded_data/sf001-issue94).
 
 Outputs:
   climate/feature_windows.csv   one row per variable: units, provider, window rule (committed)
@@ -15,6 +14,8 @@ Outputs:
 
 import json
 import math
+import os
+import subprocess
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -112,4 +113,12 @@ def main():
 
 
 if __name__ == "__main__":
+    cache = Path(os.environ.get("SF001_INPUTS", "downloaded_data/sf001-issue94"))
+    candidate = cache / "sf001-review.rds"
+    if not candidate.is_file():
+        raise SystemExit(f"Missing corrected candidate: {candidate}. Set SF001_INPUTS to its directory.")
     main()
+    subprocess.run([
+        "Rscript", "audit/check_climate.R", str(candidate), "climate/data/climate.csv",
+        "climate/feature_windows.csv", "climate/data/coverage.csv", str(cache / "era-carob-climate.rds"),
+    ], check=True)
