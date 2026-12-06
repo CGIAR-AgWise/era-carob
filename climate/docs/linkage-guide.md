@@ -2,7 +2,7 @@
 
 Use `climate/data/climate.csv` to attach gridded rainfall and temperature summaries to the observations in `sf001-review.rds`. Each climate record gives **one value for one variable for one original observation**. Join the two files using **both `source` and `source_row`** from the same build. For a table with one row per observation, first turn the selected climate variables into columns, as in the example below.
 
-[1. Extract weather with the toolkit (Python Colab)](https://colab.research.google.com/github/peetmate/era-carob/blob/c3cd00fc88add5a016b21e731c93d14dbb718fd5/climate/colab/extract_site_season.ipynb) · [2. Join weather to observations (R Colab)](https://colab.research.google.com/github/peetmate/era-carob/blob/7c5ae24d72bf4027f4b95bcf940af2f31550061d/climate/colab/join_observation_climate.ipynb). The Python example requires a registered Earth Engine project. The R example opens with built-in observations and also accepts a candidate and handoff from the same run.
+[1. Extract weather with the toolkit (Python Colab)](https://colab.research.google.com/github/peetmate/era-carob/blob/26c1f51b31e999d0fdd459b7f07954c3979b35c4/climate/colab/extract_site_season.ipynb) · [2. Join weather to observations (R Colab)](https://colab.research.google.com/github/peetmate/era-carob/blob/26c1f51b31e999d0fdd459b7f07954c3979b35c4/climate/colab/join_observation_climate.ipynb). The Python example requires a registered Earth Engine project. The R example opens with built-in observations and also accepts a candidate and handoff from the same run.
 
 ## From a published trial to a climate exposure
 
