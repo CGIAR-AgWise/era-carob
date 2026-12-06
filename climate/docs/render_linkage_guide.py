@@ -8,7 +8,7 @@ from urllib.parse import urljoin
 
 DOCS = Path(__file__).resolve().parent
 # Pin linked code, definitions and audit evidence to the documented workflow.
-BASE = "https://github.com/peetmate/era-carob/blob/809f7fabfb00bb7eba83a2219dde699ead344e7e/climate/docs/"
+BASE = "https://github.com/peetmate/era-carob/blob/08068d6b88a41aefaa63b7beaa68e07eb7a44025/climate/docs/"
 
 
 def repository_link(match):
@@ -53,14 +53,31 @@ th { background: #eaf3ee }
 pre { padding: 1rem; background: #f1f5f3; overflow-x: auto }
 td code { overflow-wrap: anywhere }
 @media (max-width: 40rem) { table { display: block; overflow-x: auto } td { min-width: 8rem } }
-@media print { nav { display: none } main { max-width: none; padding: 0 } tr { break-inside: avoid } }
+html { scroll-padding-top: 1.5rem }
+.layout { max-width: 88rem; margin:auto; display:grid; grid-template-columns:minmax(15rem,20rem) minmax(0,1fr); gap:2rem; padding:1rem }
+main { min-width:0; width:100%; padding:1rem 1rem 5rem }
+nav { align-self:start; position:sticky; top:1rem; max-height:calc(100vh - 2rem); overflow:auto; z-index:2 }
+.mobile { display:none }
+@media (max-width: 56rem) {
+  html { scroll-padding-top: 4rem }
+  .layout { display:block; padding:0 }
+  .desktop { display:none }
+  .mobile { display:block; top:0; max-height:60vh; box-shadow:0 1px 3px #bdd0c8 }
+  summary { cursor:pointer; font-weight:600 }
+}
+@media print { .layout { display:block; padding:0 } nav.desktop, nav.mobile { display:none } main { max-width: none; padding: 0 } tr { break-inside: avoid } }
 """
-rendered = rendered.replace('<section ', '<nav aria-label="Contents"><strong>On this page</strong><ul>' + contents + '</ul></nav>\n<section ', 1)
+toc = f'<ul>{contents}</ul>'
+navigation = f"""<nav class="desktop" aria-label="Guide sections"><strong>On this page</strong>{toc}</nav>
+<nav class="mobile" aria-label="Guide sections"><details><summary>On this page</summary>{toc}</details></nav>"""
 page = f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title><style>{style}</style></head>
-<body><main>{partners}<h1>{title}</h1>
+<body><div class="layout">{navigation}<main>{partners}<h1>{title}</h1>
 {rendered}
-</main></body></html>
+</main></div>
+<script>document.querySelector(".mobile").addEventListener("click", event => {{
+  if (event.target.closest("a")) document.querySelector(".mobile details").open = false;
+}});</script></body></html>
 """
 (DOCS / "linkage-guide.html").write_text(page, encoding="utf-8")

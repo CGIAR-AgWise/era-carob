@@ -11,7 +11,29 @@ observations <- as.data.frame(readRDS("era-carob-climate.rds"))
 head(observations[c("source", "source_row", "crop", "yield", "season_precip_total", "season_tmax_mean")])
 ```
 
-[Explore the combined dataset in R Colab](https://colab.research.google.com/github/peetmate/era-carob/blob/08f84904563a792e10df8dae3de3138e46ab2ea6/climate/colab/join_observation_climate.ipynb) · [See how the project extracts weather in Python Colab](https://colab.research.google.com/github/peetmate/era-carob/blob/08f84904563a792e10df8dae3de3138e46ab2ea6/climate/colab/extract_site_season.ipynb)
+[Explore the combined dataset in R Colab](https://colab.research.google.com/github/peetmate/era-carob/blob/08068d6b88a41aefaa63b7beaa68e07eb7a44025/climate/colab/join_observation_climate.ipynb) · [See how the project extracts weather in Python Colab](https://colab.research.google.com/github/peetmate/era-carob/blob/08f84904563a792e10df8dae3de3138e46ab2ea6/climate/colab/extract_site_season.ipynb)
+
+## Look up daily rain and temperature
+
+Seasonal columns answer questions such as “How much rain fell between planting and harvest?” To see **which days were wet or hot**, use the companion file **`era-carob-daily.sqlite`**. It is a regular SQLite database, readable offline in R, Python or a SQLite browser. The producer creates it for the exact combined RDS. Distribution of the full daily file is pending.
+
+**Find one observation.** Open the companion next to the combined dataset. The example below retrieves the recorded maize season for ERA row 6964, including 30 days before planting. Replace the two key values with `source` and `source_row` from your observation. The query returns the daily series in date order. Repeated treatments at the same location share a series.
+
+```r
+db <- DBI::dbConnect(RSQLite::SQLite(), "era-carob-daily.sqlite", flags = RSQLite::SQLITE_RO)
+weather <- DBI::dbGetQuery(db, "
+  SELECT d.date, d.rain_mm, d.tmin_c, d.tmax_c
+  FROM observations o JOIN daily d USING (site_id)
+  WHERE o.source = ? AND o.source_row = ?
+    AND d.date BETWEEN date(o.planting_date, '-30 days') AND o.harvest_date
+  ORDER BY d.date", params = list("era", 6964L))
+head(weather)
+DBI::dbDisconnect(db)
+```
+
+**Browse by site.** Open `sites` for its latitude, longitude and `site_id`; filter `daily` by that ID. One row represents one site and calendar day. Rainfall is CHIRPS v3 RNL in mm/day. Minimum and maximum daily air temperatures are ERA5-Land in °C. A database NULL (NA in R) means missing provider data. Zero rainfall means a returned value of zero. The `metadata` table gives provider identifiers, toolkit version and the companion RDS SHA-256.
+
+**Time coverage.** The producer requests the union of the 30-day preplanting and planting-to-harvest windows at each distinct coordinate pair among observations with at least one linked seasonal feature. A gap between trials can therefore have no rows. An observation without linked seasonal weather has no observation lookup in this companion. These are trial-period provider estimates. The 1991–2020 baseline used to classify seasons is a different product. The daily builder fetches the daily grids explicitly. To audit agreement with a previous seasonal extraction, compare sums, extremes and daily completeness over the identical dates. [Daily build instructions](../README.md#daily-weather)
 
 ## From a published trial to a climate exposure
 
