@@ -1,15 +1,53 @@
-ERA × Carob: SF-001 pipeline and SF-003 schema documentation
+ERA × Carob agronomy and seasonal weather
 ================
 
-**Review candidate, not a released model dataset.** This CGIAR
-[Sustainable Farming Science
-Program](https://www.cgiar.org/cgiar-research-portfolio-2025-2030/sustainable-farming)
-collaboration involves IITA and the Alliance of Bioversity International
-and CIAT. Cedric Ngakou developed the ERA-to-Carob transformation and
-merge; Namita Joshi contributed integration, reporting and fixes and
-leads climate integration.
+<p class="project-partners">
 
-[Guide to the ERA–Carob dataset with seasonal weather](https://htmlpreview.github.io/?https://github.com/peetmate/era-carob/blob/997754214a6ff8a3c03b513c80a74c58acb9383f/climate/docs/linkage-guide.html) explains how to open the single combined RDS, interpret its 11 weather columns and reproduce the project’s merge. [Extract weather with the toolkit (Python Colab)](https://colab.research.google.com/github/peetmate/era-carob/blob/794a872f41691e3c55c3566a24d9a59bc4001fd4/climate/colab/extract_site_season.ipynb) · [Explore the combined dataset (R Colab)](https://colab.research.google.com/github/peetmate/era-carob/blob/794a872f41691e3c55c3566a24d9a59bc4001fd4/climate/colab/join_observation_climate.ipynb).
+<a href="https://alliancebioversityciat.org/"><img src="docs/partners/alliance.png" height="54" alt="Alliance of Bioversity International and CIAT"></a>
+<a href="https://sfp.cgiar.org/"><img src="docs/partners/sfp.png" height="50" alt="CGIAR Sustainable Farming Science Program"></a>
+<a href="https://www.iita.org/"><img src="docs/partners/iita.png" height="50" alt="International Institute of Tropical Agriculture"></a>
+<a href="https://carob-data.org/"><img src="docs/partners/carob.png" height="62" alt="Carob"></a>
+<a href="https://github.com/ERAgriculture"><img src="docs/partners/era.png" height="76" alt="Evidence for Resilient Agriculture"></a>
+</p>
+
+ERA × Carob brings [Evidence for Resilient
+Agriculture](https://github.com/ERAgriculture) and
+[Carob](https://github.com/carob-data) observations into one agronomic
+dataset. Its climate component attaches rainfall and temperature for the
+crop’s recorded growing season to each eligible observation. Users open
+**`era-carob-climate.rds`** once. The review build has 351 agronomic and
+provenance fields plus 11 weather fields. Observations without weather
+remain in the table.
+
+**Availability.** The full weather handoff and a distribution location
+for the combined file are pending. The reader example runs now with four
+illustrative observations.
+
+### Start here
+
+| What you want to do | Where to start |
+|----|----|
+| Use the merged data | [Open the dataset guide (HTML)](https://htmlpreview.github.io/?https://github.com/peetmate/era-carob/blob/a2f30129ffb89af06b703883a4e2f89e5d751817/climate/docs/linkage-guide.html) for the file layout, interpretation and limitations. [Explore one table in R Colab](https://colab.research.google.com/github/peetmate/era-carob/blob/08f84904563a792e10df8dae3de3138e46ab2ea6/climate/colab/join_observation_climate.ipynb). |
+| Look up a field | [Schema and dictionaries](docs/SF-003.md) covers the original fields, weather definitions, units and source mappings. |
+| Reproduce the build | From the repository root, `make candidate` verifies the pinned archives and builds the observations. With the matching extraction, `make dataset CLIMATE_HANDOFF=/path/to/climate.csv` validates the weather and writes the combined RDS beside the candidate. [Dependencies and inputs](#build-and-inspect-the-candidate) · [Climate producer workflow](climate/README.md). |
+
+### How the pieces fit
+
+The pipeline (`script/` and `audit/`, SF-001) standardises each source
+and preserves the original observation keys. Its climate component
+(`climate/`, SF-007) groups eligible observations into site-seasons,
+extracts weather once per season, then joins the validated features back
+by source and row. The schema (SF-003) documents the resulting fields.
+The R notebook is a worked example for dataset users. The Python
+notebook illustrates the producer’s extraction step for one season.
+[Extraction example](climate/colab/extract_site_season.ipynb)
+
+This Sustainable Farming Science Program collaboration involves the
+Alliance of Bioversity International and CIAT and IITA. Cedric Ngakou
+developed the transformation and merge, Namita Joshi leads climate
+integration, Oscar Bautista / IITA contributed to Carob, and Pete
+Steward leads review and reporting. [Component
+credits](audit/packages.json)
 
 ### Two deliverables, one repository and one CGSpace record
 
