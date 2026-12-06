@@ -1,7 +1,9 @@
 # Validate a proposed climate handoff against the corrected source keys.
 # Rscript audit/check_climate.R sf001-review.rds climate.csv feature_windows.csv coverage.csv
 args <- commandArgs(TRUE)
-if (length(args)!=4L) stop("Usage: Rscript audit/check_climate.R candidate.rds climate.csv feature_windows.csv coverage.csv")
+if (!(length(args) %in% 4:5))
+  stop("Usage: Rscript audit/check_climate.R candidate.rds climate.csv feature_windows.csv coverage.csv [enriched.rds]")
+if (anyDuplicated(normalizePath(args, mustWork=FALSE))) stop("Use distinct input and output paths")
 candidate <- readRDS(args[1])
 m <- data.table::as.data.table(candidate)
 v <- data.table::fread(args[2],colClasses=c(planting_date="character",window_start="character",window_end="character"))
@@ -60,3 +62,33 @@ coverage <- data.table::rbindlist(lapply(sort(rules$variable),function(feature) 
   q
 }))
 data.table::fwrite(coverage,args[4])
+
+# Optional producer output. Use the same validated values already in memory.
+if (length(args) == 5L) {
+  current <- jsonlite::fromJSON("audit/inputs.json", simplifyVector=FALSE)
+  stopifnot(identical(attr(candidate, "input_archives"), current))
+  validate_date_hold_ledger(attr(candidate, "era_date_holds"),
+                            jsonlite::fromJSON("audit/date-holds.json", simplifyVector=FALSE))
+  stopifnot(identical(rules, data.table::fread("climate/feature_windows.csv")),
+            !any(rules$variable %in% names(m)),
+            !anyDuplicated(v, by=c(keys, "variable")))
+  for (feature in rules$variable) {
+    values <- v[variable == feature, .(source, source_row, value)]
+    m[, (feature) := NA_real_]
+    m[values, on=keys, (feature) := i.value]
+  }
+  stopifnot(identical(attr(m, "input_archives"), current),
+            identical(attr(m, "era_date_holds"), attr(candidate, "era_date_holds")))
+  data.table::setattr(m, "climate_metadata", list(
+    rules=rules, coverage=coverage,
+    input_sha256=setNames(vapply(args[1:3], digest::digest, character(1),
+                                 algo="sha256", file=TRUE), c("candidate", "weather", "rules"))))
+  staged <- tempfile(tmpdir=dirname(args[5]))
+  saveRDS(m, staged)
+  if (!file.rename(staged, args[5])) {
+    unlink(staged)
+    stop("Could not install the enriched dataset at ", args[5])
+  }
+  message("Wrote ", nrow(m), " observations and ", length(rules$variable),
+          " weather columns to ", args[5])
+}

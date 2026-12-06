@@ -1,59 +1,24 @@
-# Climate linkage (ERA × Carob)
+# Weather in the merged ERA–Carob dataset
 
-Attaches season-matched climate to the merged ERA × Carob data, using the
-[CGIAR Climate Data Toolkit](https://cgiar-climate-data-hub.github.io/climate-toolkit/)
-(`climate-toolkit` 0.1.0). This folder is separate from `script/` so the
-existing ERA → Carob pipeline is not changed.
+Open the prepared `era-carob-climate.rds` with `readRDS()`. Each original observation has eleven weather columns for its site and season. Missing estimates are `NA`. The [dataset guide](docs/linkage-guide.md) explains the variables, units, coverage and limitations. The full observational data file requires an approved distribution location.
 
-A *season* is the window from `planting_date` to `harvest_date` at one location.
+[Repository overview](../README.md#start-here) · [Schema and dictionaries](../docs/SF-003.md) · [R reader example](colab/join_observation_climate.ipynb)
 
-## Run order (from the repo root)
+## Producer workflow
 
-| Step | Script | What it does | Output (`climate/data/`, git-ignored) |
-|---|---|---|---|
-| 1 | `01_export_seasons.R` | Unique site-seasons from `merged` (rows with full dates only) | `site_seasons.csv`, `date_completeness.csv` |
-| 2 | `02_fetch_climate.py` | Daily climate per unique location, over the span it needs | `daily/<source>/*.parquet`, `fetch_log.csv` |
-| 3 | `03_season_indices.py` | Season + pre-planting indices; `--hazards` adds toolkit hazards | `season_climate.csv`, `season_hazards.csv` |
-| 4 | `04_join_climate.R` | Joins climate back onto `merged` | `merged_climate.parquet` |
+The root Makefile exposes the two build stages. Run `make candidate` to prepare the agronomic table. If the original production handoff is available, run `make dataset CLIMATE_HANDOFF=/path/to/climate.csv`. The following commands are for producers generating that handoff from Earth Engine. The [one-season Python tutorial](colab/extract_site_season.ipynb) illustrates this step. Earlier training notebooks and execution logs under `colab/` document toolkit exploration.
 
-```bash
-Rscript climate/01_export_seasons.R
-uv run --project climate python climate/02_fetch_climate.py --source nasa_power
-uv run --project climate python climate/03_season_indices.py --source nasa_power [--hazards]
-Rscript climate/04_join_climate.R
+From the repository root, build the corrected candidate following the [input instructions](../README.md#build-and-inspect-the-candidate). Use a fresh extraction directory when changing site lists. Generate the keys and weather once for the project:
+
+```sh
+export SF001_INPUTS="$PWD/downloaded_data/sf001-issue94"
+Rscript climate/prepare_sites.R
+uv run --project climate python climate/run_climate.py
+uv run --project climate python climate/build_handoff.py
 ```
 
-## Decisions
+The extractor needs access to the configured Earth Engine project. The last command uses the validated climate handoff to write `$SF001_INPUTS/era-carob-climate.rds`. For an existing complete `climate.csv`, maintainers can skip extraction and run the final R command in the [guide](docs/linkage-guide.md#how-the-project-builds-the-combined-file). Retain the long handoff and coverage files with the run evidence. Hazard labels and yield comparisons are separate exploratory outputs.
 
-| Decision | Choice |
-|---|---|
-| Rows in scope | All merged rows (ERA + Carob) |
-| Missing or partial dates | **Exact dates only.** Both dates must be full `YYYY-MM-DD`, with a season of 30–400 days. Other rows get NA climate. `date_completeness.csv` records why each row was excluded. |
-| Climate source | Prototype: `nasa_power` (no Earth Engine). Target: `paired` = CHIRPS v3 daily rainfall + ERA5-Land temperature. |
-| Indices | Core season summary, pre-planting window (30 days), toolkit hazards (7 crops only) |
+## Daily weather
 
-## Indices (`season_climate.csv`)
-
-Thresholds are set at the top of `03_season_indices.py`.
-
-| Column | Definition |
-|---|---|
-| `coverage` | Share of season days with data. If below 0.9, the indices are left NA. |
-| `rain_total_mm`, `rainy_days` | Season rainfall; days with ≥ 1 mm |
-| `max_dry_spell_days` | Longest run of consecutive days with < 1 mm |
-| `tmax_mean`, `tmin_mean`, `tmean_mean` | Season means (°C); `tmean` = (Tmax + Tmin) / 2 |
-| `days_tmax_gt30`, `days_tmax_gt35` | Days with Tmax above 30 / 35 °C |
-| `gdd` | Growing degree days, base 10 °C (generic, not crop-specific) |
-| `pre_*` | Rainfall, rainy days and Tmax/Tmin means for the 30 days before planting |
-
-Hazards (`season_hazards.csv`, joined as `hz_*`) come from `ct.evaluate_hazards`,
-run with `season_start`/`season_end` set to the planting and harvest dates. The
-toolkit only supports beans, cassava, groundnuts, maize, millet, rice and sorghum.
-
-## Earth Engine setup (needed for `--source paired`)
-
-1. Register a noncommercial Cloud project at https://code.earthengine.google.com/register
-2. Run `uv run --project climate earthengine authenticate`
-3. Set `GCP_PROJECT_ID=<your-project-id>` in your environment
-
-Toolkit feedback is collected in [`toolkit_feedback.txt`](toolkit_feedback.txt).
+After building the combined RDS, authenticate Earth Engine and run `make daily GCP_PROJECT_ID=your-registered-project`. Distribute the resulting `era-carob-daily.sqlite` with that exact RDS. This additional provider extraction covers the site windows of observations with linked seasonal weather. Its metadata records the RDS checksum. The database can be queried offline by site or observation.

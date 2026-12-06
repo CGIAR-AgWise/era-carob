@@ -25,3 +25,13 @@ report/audit/eligibility.csv
 audit/publication.json
 audit/inputs-historical.json
 report/audit/date_snapshot.json
+climate/docs/linkage-guide.md
+climate/docs/linkage-guide.html
+climate/feature_windows.csv
+docs/partners/README.md
+docs/partners/alliance.png
+docs/partners/banner.html
+docs/partners/carob.png
+docs/partners/era.png
+docs/partners/iita.png
+docs/partners/sfp.png
