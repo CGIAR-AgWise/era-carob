@@ -9,7 +9,7 @@ and CIAT. Cedric Ngakou developed the ERA-to-Carob transformation and
 merge; Namita Joshi contributed integration, reporting and fixes and
 leads climate integration.
 
-[Guide to linking climate data to ERA–Carob observations](https://htmlpreview.github.io/?https://github.com/peetmate/era-carob/blob/2ee796fd8a9e6877950a8baf951a70c7848e4b05/climate/docs/linkage-guide.html) covers the join keys, both climate dictionaries and a worked R example. [1. Extract weather with the toolkit (Python Colab)](https://colab.research.google.com/github/peetmate/era-carob/blob/26c1f51b31e999d0fdd459b7f07954c3979b35c4/climate/colab/extract_site_season.ipynb) · [2. Join weather to observations (R Colab)](https://colab.research.google.com/github/peetmate/era-carob/blob/26c1f51b31e999d0fdd459b7f07954c3979b35c4/climate/colab/join_observation_climate.ipynb).
+[Guide to the ERA–Carob dataset with seasonal weather](https://htmlpreview.github.io/?https://github.com/peetmate/era-carob/blob/997754214a6ff8a3c03b513c80a74c58acb9383f/climate/docs/linkage-guide.html) explains how to open the single combined RDS, interpret its 11 weather columns and reproduce the project’s merge. [Extract weather with the toolkit (Python Colab)](https://colab.research.google.com/github/peetmate/era-carob/blob/794a872f41691e3c55c3566a24d9a59bc4001fd4/climate/colab/extract_site_season.ipynb) · [Explore the combined dataset (R Colab)](https://colab.research.google.com/github/peetmate/era-carob/blob/794a872f41691e3c55c3566a24d9a59bc4001fd4/climate/colab/join_observation_climate.ipynb).
 
 ### Two deliverables, one repository and one CGSpace record
 
