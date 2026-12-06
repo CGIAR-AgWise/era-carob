@@ -27,7 +27,7 @@ illustrative observations.
 
 | What you want to do | Where to start |
 |----|----|
-| Use the merged data | [Open the dataset guide (HTML)](https://htmlpreview.github.io/?https://github.com/peetmate/era-carob/blob/a2f30129ffb89af06b703883a4e2f89e5d751817/climate/docs/linkage-guide.html) for the file layout, interpretation and limitations. [Explore one table in R Colab](https://colab.research.google.com/github/peetmate/era-carob/blob/08f84904563a792e10df8dae3de3138e46ab2ea6/climate/colab/join_observation_climate.ipynb). |
+| Use the merged data | [Open the dataset guide (HTML)](https://htmlpreview.github.io/?https://github.com/peetmate/era-carob/blob/740bbf7440180ecfef364ba7f89646a1767a8649/climate/docs/linkage-guide.html) for the file layout, interpretation and limitations. [Explore one table in R Colab](https://colab.research.google.com/github/peetmate/era-carob/blob/08f84904563a792e10df8dae3de3138e46ab2ea6/climate/colab/join_observation_climate.ipynb). |
 | Look up a field | [Schema and dictionaries](docs/SF-003.md) covers the original fields, weather definitions, units and source mappings. |
 | Reproduce the build | From the repository root, `make candidate` verifies the pinned archives and builds the observations. With the matching extraction, `make dataset CLIMATE_HANDOFF=/path/to/climate.csv` validates the weather and writes the combined RDS beside the candidate. [Dependencies and inputs](#build-and-inspect-the-candidate) · [Climate producer workflow](climate/README.md). |
 
