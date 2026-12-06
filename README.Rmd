@@ -13,6 +13,8 @@ fmt <- function(x) format(x,big.mark=",",scientific=FALSE,trim=TRUE)
 
 **Review candidate, not a released model dataset.** This CGIAR [Sustainable Farming Science Program](https://www.cgiar.org/cgiar-research-portfolio-2025-2030/sustainable-farming) collaboration involves IITA and the Alliance of Bioversity International and CIAT. Cedric Ngakou developed the ERA-to-Carob transformation and merge; Namita Joshi contributed integration, reporting and fixes and leads climate integration.
 
+[Guide to linking climate data to ERA–Carob observations](climate/docs/linkage-guide.md) covers the join keys, both climate dictionaries and a worked R example.
+
 ### Two deliverables, one repository and one CGSpace record
 
 | Deliverable | Scope and primary files | Proposed review version | Reporting |

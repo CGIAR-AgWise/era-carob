@@ -9,6 +9,8 @@ and CIAT. Cedric Ngakou developed the ERA-to-Carob transformation and
 merge; Namita Joshi contributed integration, reporting and fixes and
 leads climate integration.
 
+[Guide to linking climate data to ERA–Carob observations](climate/docs/linkage-guide.md) covers the join keys, both climate dictionaries and a worked R example.
+
 ### Two deliverables, one repository and one CGSpace record
 
 | Deliverable | Scope and primary files | Proposed review version | Reporting |
