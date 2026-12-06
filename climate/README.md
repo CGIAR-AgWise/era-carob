@@ -2,7 +2,11 @@
 
 Open the prepared `era-carob-climate.rds` with `readRDS()`. Each original observation has eleven weather columns for its site and season. Missing estimates are `NA`. The [dataset guide](docs/linkage-guide.md) explains the variables, units, coverage and limitations. The full observational data file requires an approved distribution location.
 
+[Repository overview](../README.md#start-here) · [Schema and dictionaries](../docs/SF-003.md) · [R reader example](colab/join_observation_climate.ipynb)
+
 ## Producer workflow
+
+The root Makefile exposes the two build stages. Run `make candidate` to prepare the agronomic table. If the original production handoff is available, run `make dataset CLIMATE_HANDOFF=/path/to/climate.csv`. The following commands are for producers generating that handoff from Earth Engine. The [one-season Python tutorial](colab/extract_site_season.ipynb) illustrates this step. Earlier training notebooks and execution logs under `colab/` document toolkit exploration.
 
 From the repository root, build the corrected candidate following the [input instructions](../README.md#build-and-inspect-the-candidate). Use a fresh extraction directory when changing site lists. Generate the keys and weather once for the project:
 
