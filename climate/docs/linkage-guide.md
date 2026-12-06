@@ -1,5 +1,7 @@
 # The ERA–Carob dataset with seasonal weather
 
+[Repository overview](../../README.md#start-here) · [Agronomic schema and field dictionary](../../docs/SF-003.md) · [Producer workflow](../README.md)
+
 Open **`era-carob-climate.rds`** to read the merged observations with their weather. Each row retains the original agronomic fields and has eleven additional numeric columns. For example, `season_precip_total` is rainfall in millimetres over the crop season, alongside `crop`, `yield` and the observation’s source. Missing weather is `NA`. A recorded zero remains zero.
 
 **Availability.** The project build produces this file from the corrected candidate and matching climate extraction. A complete observation-level file is awaiting the full extraction handoff and approved distribution. The example in Colab runs immediately with four illustrative rows.
@@ -9,7 +11,7 @@ observations <- as.data.frame(readRDS("era-carob-climate.rds"))
 head(observations[c("source", "source_row", "crop", "yield", "season_precip_total", "season_tmax_mean")])
 ```
 
-[Explore the combined dataset in R Colab](https://colab.research.google.com/github/peetmate/era-carob/blob/794a872f41691e3c55c3566a24d9a59bc4001fd4/climate/colab/join_observation_climate.ipynb) · [See how the project extracts weather in Python Colab](https://colab.research.google.com/github/peetmate/era-carob/blob/794a872f41691e3c55c3566a24d9a59bc4001fd4/climate/colab/extract_site_season.ipynb)
+[Explore the combined dataset in R Colab](https://colab.research.google.com/github/peetmate/era-carob/blob/08f84904563a792e10df8dae3de3138e46ab2ea6/climate/colab/join_observation_climate.ipynb) · [See how the project extracts weather in Python Colab](https://colab.research.google.com/github/peetmate/era-carob/blob/08f84904563a792e10df8dae3de3138e46ab2ea6/climate/colab/extract_site_season.ipynb)
 
 ## From a published trial to a climate exposure
 

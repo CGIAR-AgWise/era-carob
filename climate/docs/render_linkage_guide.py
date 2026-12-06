@@ -1,4 +1,5 @@
 """Run with Python 3 and pandoc on PATH to rebuild linkage-guide.html."""
+import base64
 import html
 from pathlib import Path
 import re
@@ -7,7 +8,7 @@ from urllib.parse import urljoin
 
 DOCS = Path(__file__).resolve().parent
 # Pin linked code, definitions and audit evidence to the documented workflow.
-BASE = "https://github.com/peetmate/era-carob/blob/794a872f41691e3c55c3566a24d9a59bc4001fd4/climate/docs/"
+BASE = "https://github.com/peetmate/era-carob/blob/08f84904563a792e10df8dae3de3138e46ab2ea6/climate/docs/"
 
 
 def repository_link(match):
@@ -25,7 +26,17 @@ rendered = subprocess.run(
 ).stdout
 sections = re.findall(r'<section id="([^"]+)" class="level2">\s*<h2>(.*?)</h2>', rendered)
 contents = "\n".join(f'<li><a href="#{anchor}">{label}</a></li>' for anchor, label in sections)
+root = DOCS.parents[1]
+partners = (root / "docs/partners/banner.html").read_text().strip()
+def embed_mark(match):
+    encoded = base64.b64encode((root / match[1]).read_bytes()).decode("ascii")
+    return f'src="data:image/png;base64,{encoded}"'
+
+partners = re.sub(r'src="(docs/partners/[^"]+)"', embed_mark, partners)
 style = """
+.project-partners { display:flex; gap:1.25rem; align-items:center; flex-wrap:wrap; padding: .5rem 0 }
+.project-partners img { width:auto; display:block }
+
 * { box-sizing: border-box }
 body { margin: 0; background: #fff; color: #192d29; font: 1rem/1.6 system-ui, sans-serif }
 main { max-width: 64rem; margin: auto; padding: 2rem clamp(1rem,4vw,3rem) 5rem }
@@ -48,7 +59,7 @@ rendered = rendered.replace('<section ', '<nav aria-label="Contents"><strong>On 
 page = f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title><style>{style}</style></head>
-<body><main><h1>{title}</h1>
+<body><main>{partners}<h1>{title}</h1>
 {rendered}
 </main></body></html>
 """
