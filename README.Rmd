@@ -13,7 +13,7 @@ fmt <- function(x) format(x,big.mark=",",scientific=FALSE,trim=TRUE)
 
 **Review candidate, not a released model dataset.** This CGIAR [Sustainable Farming Science Program](https://www.cgiar.org/cgiar-research-portfolio-2025-2030/sustainable-farming) collaboration involves IITA and the Alliance of Bioversity International and CIAT. Cedric Ngakou developed the ERA-to-Carob transformation and merge; Namita Joshi contributed integration, reporting and fixes and leads climate integration.
 
-[Guide to linking climate data to ERA–Carob observations](climate/docs/linkage-guide.md) covers the join keys, both climate dictionaries and a worked R example. [Run the example in Google Colab](https://colab.research.google.com/github/peetmate/era-carob/blob/b3cbe24cb14cfd8441dc4477f376f1fcdde547cc/climate/colab/join_observation_climate.ipynb).
+[Guide to linking climate data to ERA–Carob observations](climate/docs/linkage-guide.md) covers the join keys, both climate dictionaries and a worked R example. [1. Extract weather with the toolkit (Python Colab)](https://colab.research.google.com/github/peetmate/era-carob/blob/c3cd00fc88add5a016b21e731c93d14dbb718fd5/climate/colab/extract_site_season.ipynb) · [2. Join weather to observations (R Colab)](https://colab.research.google.com/github/peetmate/era-carob/blob/7c5ae24d72bf4027f4b95bcf940af2f31550061d/climate/colab/join_observation_climate.ipynb).
 
 ### Two deliverables, one repository and one CGSpace record
 
