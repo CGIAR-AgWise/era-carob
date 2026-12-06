@@ -82,3 +82,6 @@ climate/uv.lock
 climate/docs/render_linkage_guide.py
 climate/colab/extract_site_season.ipynb
 climate/colab/join_observation_climate.ipynb
+climate/daily_windows.R
+climate/daily_weather.py
+climate/test_daily_weather.py

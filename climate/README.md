@@ -18,3 +18,7 @@ uv run --project climate python climate/build_handoff.py
 ```
 
 The extractor needs access to the configured Earth Engine project. The last command uses the validated climate handoff to write `$SF001_INPUTS/era-carob-climate.rds`. For an existing complete `climate.csv`, maintainers can skip extraction and run the final R command in the [guide](docs/linkage-guide.md#how-the-project-builds-the-combined-file). Retain the long handoff and coverage files with the run evidence. Hazard labels and yield comparisons are separate exploratory outputs.
+
+## Daily weather
+
+After building the combined RDS, authenticate Earth Engine and run `make daily GCP_PROJECT_ID=your-registered-project`. Distribute the resulting `era-carob-daily.sqlite` with that exact RDS. This additional provider extraction covers the site windows of observations with linked seasonal weather. Its metadata records the RDS checksum. The database can be queried offline by site or observation.
