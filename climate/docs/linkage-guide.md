@@ -1,8 +1,15 @@
-# Linking climate data to ERA–Carob observations
+# The ERA–Carob dataset with seasonal weather
 
-Use `climate/data/climate.csv` to attach gridded rainfall and temperature summaries to the observations in `sf001-review.rds`. Each climate record gives **one value for one variable for one original observation**. Join the two files using **both `source` and `source_row`** from the same build. For a table with one row per observation, first turn the selected climate variables into columns, as in the example below.
+Open **`era-carob-climate.rds`** to read the merged observations with their weather. Each row retains the original agronomic fields and has eleven additional numeric columns. For example, `season_precip_total` is rainfall in millimetres over the crop season, alongside `crop`, `yield` and the observation’s source. Missing weather is `NA`. A recorded zero remains zero.
 
-[1. Extract weather with the toolkit (Python Colab)](https://colab.research.google.com/github/peetmate/era-carob/blob/26c1f51b31e999d0fdd459b7f07954c3979b35c4/climate/colab/extract_site_season.ipynb) · [2. Join weather to observations (R Colab)](https://colab.research.google.com/github/peetmate/era-carob/blob/26c1f51b31e999d0fdd459b7f07954c3979b35c4/climate/colab/join_observation_climate.ipynb). The Python example requires a registered Earth Engine project. The R example opens with built-in observations and also accepts a candidate and handoff from the same run.
+**Availability.** The project build produces this file from the corrected candidate and matching climate extraction. A complete observation-level file is awaiting the full extraction handoff and approved distribution. The example in Colab runs immediately with four illustrative rows.
+
+```r
+observations <- as.data.frame(readRDS("era-carob-climate.rds"))
+head(observations[c("source", "source_row", "crop", "yield", "season_precip_total", "season_tmax_mean")])
+```
+
+[Explore the combined dataset in R Colab](https://colab.research.google.com/github/peetmate/era-carob/blob/794a872f41691e3c55c3566a24d9a59bc4001fd4/climate/colab/join_observation_climate.ipynb) · [See how the project extracts weather in Python Colab](https://colab.research.google.com/github/peetmate/era-carob/blob/794a872f41691e3c55c3566a24d9a59bc4001fd4/climate/colab/extract_site_season.ipynb)
 
 ## From a published trial to a climate exposure
 
@@ -29,6 +36,8 @@ Namita Joshi’s integration calls `evaluate_hazards` with an explicit site, pla
 3. For each site-season, the full run selects planting dates from 1 February 1981 onward. Namita Joshi’s workflow uses CGIAR Climate Data Toolkit 0.1.0 to request daily CHIRPS v3 rainfall and ERA5-Land temperatures through Google Earth Engine. It requests the recorded planting-to-harvest interval explicitly and makes a separate rainfall request for the preceding 30 days. All observations in the same site-season share these weather estimates, including observations from different treatments. Rainfall measures precipitation at the grid cell. Irrigation status is available separately in the site-season table. [Extraction code](../run_climate.py) · [Namita’s methods and coverage report](climate_report.Rmd)
 4. The handoff builder reads successful extraction results, checks the returned season dates against the request, and distributes each finite feature value to its observations using `row_keys.csv`. Missing features produce absent rows in the long table. The observation can therefore have any number of features from zero to eleven. Use the same build and extraction run for all files. Site-season numbers are assigned in group order and can change between builds. [Handoff builder](../build_handoff.py)
 
+The project then matches each estimate back to its original observation using both source and source row. Each feature becomes a numeric column. A row without a match stays in the dataset with missing weather.
+
 ## Strengths, biases and appropriate uses
 
 | Evidence | What it supports | Where interpretation can fail |
@@ -41,24 +50,6 @@ Namita Joshi’s integration calls `evaluate_hazards` with an explicit site, pla
 **Weather completeness and hazard labels.** A finite season summary can be calculated from an incomplete daily series. Verify the expected dates, one daily record per date, and nonmissing precipitation and temperatures before interpreting totals, zero counts or extremes. The separate hazard classifier compares the trial with a site-specific 1991–2020 baseline using the same start and duration. Its current implementation can count missing baseline rainfall as zero and missing temperature as a day below the heat threshold. Missing trial metrics can leave all hazard flags false and yield “normal”. Cross-year windows also have fewer usable reference years near the end of the baseline. Treat labels with incomplete trial or baseline weather as unknown and check the underlying daily series before using the yield contrasts. [Baseline extraction](../run_baseline.py) · [Classification rules](../classify_seasons.py)
 
 **Reproducing a linkage.** Record the input pins, toolkit version, provider, point, dates and grid identifier. Start a fresh extraction directory when changing the candidate or site list: sequential site-season IDs can be reassigned while the runner reuses successful cached files by ID. Validate the handoff against the original RDS and compare representative values with the provider grid or station observations. The repository checker verifies keys, dates, units and feature windows. Weather accuracy and daily completeness require those additional checks. [Extraction and cache logic](../run_climate.py) · [Handoff checker](../../audit/check_climate.R)
-
-## Dictionary for climate.csv
-
-| Column | Type | Meaning and use |
-|---|---|---|
-| `source` | Text | Source of the agronomic observation, either `era` or `carob`. First part of the observation key. |
-| `source_row` | Integer | One-based row number in that source’s pinned input table. Second part of the observation key. The same number can occur in both sources. |
-| `latitude` | Number | Latitude of the trial point in decimal degrees, positive north. |
-| `longitude` | Number | Longitude of the trial point in decimal degrees, positive east. |
-| `planting_date` | Date | Accepted planting day for this observation, written as YYYY-MM-DD. Anchors both climate windows. |
-| `window_start` | Date | First day included in this feature, written as YYYY-MM-DD. |
-| `window_end` | Date | Last day included in this feature, written as YYYY-MM-DD. |
-| `variable` | Text | Feature name from the table below. Identifies which summary the row contains. |
-| `units` | Text | Unit for this value, stored as `mm`, `days` or `degC`. |
-| `value` | Number | Numeric summary for this observation, variable and window. Counts are whole days even when stored as decimals. |
-| `grid_id` | Text | Cell label calculated by the builder from the point and provider’s grid spacing (0.05° for CHIRPS, 0.1° for ERA5-Land). Several sites may share a cell. |
-| `provider_version` | Text | Identifies the climate product, Earth Engine source and toolkit version used for this feature. ERA5-Land is the weather product even when the observation source is Carob. |
-| `site_season_id` | Text | Run-local group identifier, e.g. `ss00001`. Links to `site_seasons.csv` for crop, dates and irrigation context. |
 
 ## Dictionary for the 11 climate variables
 
@@ -78,41 +69,33 @@ The ten `season_` variables cover planting day through harvest day, including bo
 | `season_heat_days_NTx40` | days | ERA5-Land | Count of days with maximum temperature at or above 40 °C. These days also count toward NTx35. |
 | `preplanting_precip_total_30d` | mm | CHIRPS v3 | Sum of rainfall in the 30 days before planting. The builder requires 30 returned records with nonmissing rainfall. |
 
-## Example: attach rainfall and temperature to each observation
+## How the project builds the combined file
 
-Run from the repository root with the local candidate and climate handoff from the same run. First validate the full handoff against the original RDS, including its input pins and ERA date-hold ledger. The checker writes per-variable coverage by source, country, crop and planting year. Supply the actual RDS path if your cache is elsewhere. [Handoff checker](../../audit/check_climate.R)
+The production command `python climate/build_handoff.py` builds the intermediate weather table, validates it against the original candidate, and writes the combined RDS beside the candidate. The file retains the observation order and provenance attributes. Each available weather estimate is assigned once to its source observation and feature. The builder creates every declared weather column, even when a feature is entirely missing. Units, feature windows, grouped coverage and input SHA-256 hashes are stored in the RDS attribute `climate_metadata`. Keep the intermediate CSV as row-level evidence of the provider, grid cell and dates. [Build code](../build_handoff.py) · [Validation and merge](../../audit/check_climate.R)
+
+For maintainers with the complete handoff already in hand, run this final step from the repository root:
 
 ```sh
 export SF001_INPUTS="${SF001_INPUTS:-downloaded_data/sf001-issue94}"
 Rscript audit/check_climate.R "$SF001_INPUTS/sf001-review.rds" \
-  climate/data/climate.csv climate/feature_windows.csv climate/data/coverage.csv
+  climate/data/climate.csv climate/feature_windows.csv climate/data/coverage.csv \
+  "$SF001_INPUTS/era-carob-climate.rds"
 ```
 
-After the check succeeds, this R example adds two columns. A left join preserves all agronomic rows, including those with no weather. An observation with rainfall alone gets a rainfall value and `NA` for temperature. The uniqueness checks catch duplicate keys before reshaping can aggregate them.
+## Producer reference: the 13 columns of the intermediate climate.csv
 
-```r
-library(data.table)
-cache <- Sys.getenv("SF001_INPUTS", "downloaded_data/sf001-issue94")
-obs <- as.data.table(readRDS(file.path(cache, "sf001-review.rds")))
-weather <- fread("climate/data/climate.csv")
-key_cols <- c("source", "source_row")
-features <- c("season_precip_total", "season_tmax_mean")
-selected <- weather[variable %in% features, .(source, source_row, variable, value)]
-
-stopifnot(!anyDuplicated(obs, by = key_cols),
-          !anyDuplicated(selected, by = c(key_cols, "variable")),
-          !any(features %in% names(obs)))
-enriched <- copy(obs)
-for (feature in features) {
-  vals <- selected[variable == feature]
-  enriched[, (feature) := NA_real_]
-  enriched[vals, on = key_cols, (feature) := i.value]
-}
-stopifnot(identical(enriched[, ..key_cols], obs[, ..key_cols]))
-enriched[, .(observations = .N,
-             with_rain = sum(!is.na(season_precip_total)),
-             with_both = sum(complete.cases(season_precip_total, season_tmax_mean))),
-         by = source]
-```
-
-Count coverage for the variables your analysis needs. Namita’s December report counts 94,844 observations with **at least one** climate feature across 9,096 site-seasons. Several observations can share the same weather series. A finite total or day count also leaves open how many daily provider values were missing. Check daily coverage before interpreting a zero. The dry, wet, hot and normal labels discussed in the report are derived separately in `season_hazard.csv`. [Report](climate_report.Rmd) · [Season classification](../classify_seasons.py)
+| Column | Type | Meaning and use |
+|---|---|---|
+| `source` | Text | Source of the agronomic observation, either `era` or `carob`. First part of the observation key. |
+| `source_row` | Integer | One-based row number in that source’s pinned input table. Second part of the observation key. The same number can occur in both sources. |
+| `latitude` | Number | Latitude of the trial point in decimal degrees, positive north. |
+| `longitude` | Number | Longitude of the trial point in decimal degrees, positive east. |
+| `planting_date` | Date | Accepted planting day for this observation, written as YYYY-MM-DD. Anchors both climate windows. |
+| `window_start` | Date | First day included in this feature, written as YYYY-MM-DD. |
+| `window_end` | Date | Last day included in this feature, written as YYYY-MM-DD. |
+| `variable` | Text | Feature name from the table below. Identifies which summary the row contains. |
+| `units` | Text | Unit for this value, stored as `mm`, `days` or `degC`. |
+| `value` | Number | Numeric summary for this observation, variable and window. Counts are whole days even when stored as decimals. |
+| `grid_id` | Text | Cell label calculated by the builder from the point and provider’s grid spacing (0.05° for CHIRPS, 0.1° for ERA5-Land). Several sites may share a cell. |
+| `provider_version` | Text | Identifies the climate product, Earth Engine source and toolkit version used for this feature. ERA5-Land is the weather product even when the observation source is Carob. |
+| `site_season_id` | Text | Run-local group identifier, e.g. `ss00001`. Links to `site_seasons.csv` for crop, dates and irrigation context. |

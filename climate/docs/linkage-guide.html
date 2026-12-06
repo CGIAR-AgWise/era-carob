@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Linking climate data to ERA–Carob observations</title><style>
+<title>The ERA–Carob dataset with seasonal weather</title><style>
 * { box-sizing: border-box }
 body { margin: 0; background: #fff; color: #192d29; font: 1rem/1.6 system-ui, sans-serif }
 main { max-width: 64rem; margin: auto; padding: 2rem clamp(1rem,4vw,3rem) 5rem }
@@ -19,38 +19,42 @@ td code { overflow-wrap: anywhere }
 @media (max-width: 40rem) { table { display: block; overflow-x: auto } td { min-width: 8rem } }
 @media print { nav { display: none } main { max-width: none; padding: 0 } tr { break-inside: avoid } }
 </style></head>
-<body><main><h1>Linking climate data to ERA–Carob observations</h1>
-<p>Use <code>climate/data/climate.csv</code> to attach gridded rainfall and temperature summaries to the observations in <code>sf001-review.rds</code>. Each climate record gives <strong>one value for one variable for one original observation</strong>. Join the two files using <strong>both <code>source</code> and <code>source_row</code></strong> from the same build. For a table with one row per observation, first turn the selected climate variables into columns, as in the example below.</p>
-<p><a href="https://colab.research.google.com/github/peetmate/era-carob/blob/26c1f51b31e999d0fdd459b7f07954c3979b35c4/climate/colab/extract_site_season.ipynb">1. Extract weather with the toolkit (Python Colab)</a> · <a href="https://colab.research.google.com/github/peetmate/era-carob/blob/26c1f51b31e999d0fdd459b7f07954c3979b35c4/climate/colab/join_observation_climate.ipynb">2. Join weather to observations (R Colab)</a>. The Python example requires a registered Earth Engine project. The R example opens with built-in observations and also accepts a candidate and handoff from the same run.</p>
+<body><main><h1>The ERA–Carob dataset with seasonal weather</h1>
+<p>Open <strong><code>era-carob-climate.rds</code></strong> to read the merged observations with their weather. Each row retains the original agronomic fields and has eleven additional numeric columns. For example, <code>season_precip_total</code> is rainfall in millimetres over the crop season, alongside <code>crop</code>, <code>yield</code> and the observation’s source. Missing weather is <code>NA</code>. A recorded zero remains zero.</p>
+<p><strong>Availability.</strong> The project build produces this file from the corrected candidate and matching climate extraction. A complete observation-level file is awaiting the full extraction handoff and approved distribution. The example in Colab runs immediately with four illustrative rows.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>observations <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(<span class="fu">readRDS</span>(<span class="st">&quot;era-carob-climate.rds&quot;</span>))</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(observations[<span class="fu">c</span>(<span class="st">&quot;source&quot;</span>, <span class="st">&quot;source_row&quot;</span>, <span class="st">&quot;crop&quot;</span>, <span class="st">&quot;yield&quot;</span>, <span class="st">&quot;season_precip_total&quot;</span>, <span class="st">&quot;season_tmax_mean&quot;</span>)])</span></code></pre></div>
+<p><a href="https://colab.research.google.com/github/peetmate/era-carob/blob/794a872f41691e3c55c3566a24d9a59bc4001fd4/climate/colab/join_observation_climate.ipynb">Explore the combined dataset in R Colab</a> · <a href="https://colab.research.google.com/github/peetmate/era-carob/blob/794a872f41691e3c55c3566a24d9a59bc4001fd4/climate/colab/extract_site_season.ipynb">See how the project extracts weather in Python Colab</a></p>
 <nav aria-label="Contents"><strong>On this page</strong><ul><li><a href="#from-a-published-trial-to-a-climate-exposure">From a published trial to a climate exposure</a></li>
 <li><a href="#how-a-season-gets-its-weather">How a season gets its weather</a></li>
 <li><a href="#strengths-biases-and-appropriate-uses">Strengths, biases and appropriate uses</a></li>
-<li><a href="#dictionary-for-climatecsv">Dictionary for climate.csv</a></li>
 <li><a href="#dictionary-for-the-11-climate-variables">Dictionary for the 11 climate variables</a></li>
-<li><a href="#example-attach-rainfall-and-temperature-to-each-observation">Example: attach rainfall and temperature to each observation</a></li></ul></nav>
+<li><a href="#how-the-project-builds-the-combined-file">How the project builds the combined file</a></li>
+<li><a href="#producer-reference-the-13-columns-of-the-intermediate-climatecsv">Producer reference: the 13 columns of the intermediate climate.csv</a></li></ul></nav>
 <section id="from-a-published-trial-to-a-climate-exposure" class="level2">
 <h2>From a published trial to a climate exposure</h2>
 <p>The question this linkage answers is “What weather did the grid estimate at this location while this crop was growing?” The trial supplies the location and crop calendar. The CGIAR Climate Data Toolkit supplies a common way to query weather products and summarise them over that calendar. ERA here means <strong>Evidence for Resilient Agriculture</strong>, the source of agronomic observations. <strong>ERA5-Land</strong> is a separate ECMWF weather product used for trials from both ERA and Carob.</p>
 <p>For example, two ERA maize observations in Nigeria (source rows 6964 and 6966 in the corrected archive) share a location at 7.783° N, 8.601° E and dates from 11 May through 31 August 2003. The extractor requests one 113-day season and rainfall for the preceding 11 April through 10 May. The resulting values go back to both observations. Counting those two rows as two independent weather histories would double-count this exposure.</p>
 <section id="where-the-era-planting-day-comes-from" class="level3">
 <h3>Where the ERA planting day comes from</h3>
-<p>The transformation reads the management event attached to each ERA outcome in <code>Data.Out</code>. Where <code>PD.Plant.Variable</code> identifies planting, it takes the recorded start (<code>PD.Plant.Start</code>). Transplanting has a separate field. The merge preserves the pre-screen planting text as <code>planting_date_raw</code>. For these data, “raw” means the value in the <strong>corrected archive</strong>, after its source dates were decoded. The original tokens and correction statuses are in the archive’s date audit. <a href="https://github.com/CGIAR-AgWise/era-carob/blob/fbe98c9bb6629f38c6934733f70e352b815148f5/script/era_field_sources.csv">Field mapping</a> · <a href="https://github.com/CGIAR-AgWise/era-carob/blob/fbe98c9bb6629f38c6934733f70e352b815148f5/docs/SF-003.md#date-origin-precision-and-source-holds">Date provenance</a></p>
-<p>To populate <code>planting_date</code>, the text must round-trip as a valid YYYY-MM-DD and its year must match the single season year encoded in the outcome’s <code>Time</code> field. A numeric cycle suffix such as <code>2003.2</code> supplies the year 2003. It does not supply a planting day. Year 9999, a month alone, and conflicting years fail the screen. A written start of a planting range may still have less agronomic precision than its day-formatted value suggests. Cross-year seasons are possible when harvest follows planting in the next year. A season indexed by harvest year can lose a valid planting day under the year-match rule, so ambiguous season conventions require source review. Carob dates come from its own records. The ERA-specific year check applies to ERA. <a href="https://github.com/CGIAR-AgWise/era-carob/blob/fbe98c9bb6629f38c6934733f70e352b815148f5/script/pinned.R">Screen implementation</a> · <a href="https://github.com/CGIAR-AgWise/era-carob/blob/fbe98c9bb6629f38c6934733f70e352b815148f5/script/era_carob_merge.R">Merge</a></p>
-<p>Of 110,277 retained ERA rows, 70,161 have raw planting text and 40,655 pass the planting-day screen. Of those accepted rows, 1,237 lack coordinates. Eligibility also requires a usable harvest date and the source-hold check. The archive retains 900 unresolved <strong>field findings</strong> across several tables. Eight outcome rows have an accepted planting date but a held harvest date. The validator rejects climate features for held ERA outcomes using the original candidate and its complete hold ledger. <a href="https://github.com/CGIAR-AgWise/era-carob/blob/fbe98c9bb6629f38c6934733f70e352b815148f5/report/audit/date_snapshot.json">Date counts</a> · <a href="https://github.com/CGIAR-AgWise/era-carob/blob/fbe98c9bb6629f38c6934733f70e352b815148f5/docs/SF-003.md#date-origin-precision-and-source-holds">Hold policy</a></p>
+<p>The transformation reads the management event attached to each ERA outcome in <code>Data.Out</code>. Where <code>PD.Plant.Variable</code> identifies planting, it takes the recorded start (<code>PD.Plant.Start</code>). Transplanting has a separate field. The merge preserves the pre-screen planting text as <code>planting_date_raw</code>. For these data, “raw” means the value in the <strong>corrected archive</strong>, after its source dates were decoded. The original tokens and correction statuses are in the archive’s date audit. <a href="https://github.com/peetmate/era-carob/blob/794a872f41691e3c55c3566a24d9a59bc4001fd4/script/era_field_sources.csv">Field mapping</a> · <a href="https://github.com/peetmate/era-carob/blob/794a872f41691e3c55c3566a24d9a59bc4001fd4/docs/SF-003.md#date-origin-precision-and-source-holds">Date provenance</a></p>
+<p>To populate <code>planting_date</code>, the text must round-trip as a valid YYYY-MM-DD and its year must match the single season year encoded in the outcome’s <code>Time</code> field. A numeric cycle suffix such as <code>2003.2</code> supplies the year 2003. It does not supply a planting day. Year 9999, a month alone, and conflicting years fail the screen. A written start of a planting range may still have less agronomic precision than its day-formatted value suggests. Cross-year seasons are possible when harvest follows planting in the next year. A season indexed by harvest year can lose a valid planting day under the year-match rule, so ambiguous season conventions require source review. Carob dates come from its own records. The ERA-specific year check applies to ERA. <a href="https://github.com/peetmate/era-carob/blob/794a872f41691e3c55c3566a24d9a59bc4001fd4/script/pinned.R">Screen implementation</a> · <a href="https://github.com/peetmate/era-carob/blob/794a872f41691e3c55c3566a24d9a59bc4001fd4/script/era_carob_merge.R">Merge</a></p>
+<p>Of 110,277 retained ERA rows, 70,161 have raw planting text and 40,655 pass the planting-day screen. Of those accepted rows, 1,237 lack coordinates. Eligibility also requires a usable harvest date and the source-hold check. The archive retains 900 unresolved <strong>field findings</strong> across several tables. Eight outcome rows have an accepted planting date but a held harvest date. The validator rejects climate features for held ERA outcomes using the original candidate and its complete hold ledger. <a href="https://github.com/peetmate/era-carob/blob/794a872f41691e3c55c3566a24d9a59bc4001fd4/report/audit/date_snapshot.json">Date counts</a> · <a href="https://github.com/peetmate/era-carob/blob/794a872f41691e3c55c3566a24d9a59bc4001fd4/docs/SF-003.md#date-origin-precision-and-source-holds">Hold policy</a></p>
 </section>
 <section id="what-the-toolkit-does" class="level3">
 <h3>What the toolkit does</h3>
-<p>Namita Joshi’s integration calls <code>evaluate_hazards</code> with an explicit site, planting and harvest day, and a paired source. Earth Engine serves the CHIRPS v3 RNL daily rainfall and ERA5-Land daily temperature grids. The toolkit summarises the requested days. A second call, <code>fetch_climate_data</code>, retrieves daily preplanting rainfall. The handoff keeps physical quantities such as millimetres of rain and days above temperature thresholds. It omits the toolkit’s crop-specific stress ratings and water-balance estimates. For crops outside its seven parameterised classes the runner uses “Maize” to access the generic weather statistics. The agronomic observation keeps its own crop identity. <a href="https://cgiar-climate-data-hub.github.io/climate-toolkit/">Toolkit documentation</a> · <a href="https://github.com/CGIAR-AgWise/era-carob/blob/fbe98c9bb6629f38c6934733f70e352b815148f5/climate/run_climate.py">Namita’s extraction workflow</a> · <a href="https://github.com/CGIAR-AgWise/era-carob/blob/fbe98c9bb6629f38c6934733f70e352b815148f5/climate/build_handoff.py">Handoff feature selection</a></p>
+<p>Namita Joshi’s integration calls <code>evaluate_hazards</code> with an explicit site, planting and harvest day, and a paired source. Earth Engine serves the CHIRPS v3 RNL daily rainfall and ERA5-Land daily temperature grids. The toolkit summarises the requested days. A second call, <code>fetch_climate_data</code>, retrieves daily preplanting rainfall. The handoff keeps physical quantities such as millimetres of rain and days above temperature thresholds. It omits the toolkit’s crop-specific stress ratings and water-balance estimates. For crops outside its seven parameterised classes the runner uses “Maize” to access the generic weather statistics. The agronomic observation keeps its own crop identity. <a href="https://cgiar-climate-data-hub.github.io/climate-toolkit/">Toolkit documentation</a> · <a href="https://github.com/peetmate/era-carob/blob/794a872f41691e3c55c3566a24d9a59bc4001fd4/climate/run_climate.py">Namita’s extraction workflow</a> · <a href="https://github.com/peetmate/era-carob/blob/794a872f41691e3c55c3566a24d9a59bc4001fd4/climate/build_handoff.py">Handoff feature selection</a></p>
 </section>
 </section>
 <section id="how-a-season-gets-its-weather" class="level2">
 <h2>How a season gets its weather</h2>
 <ol type="1">
-<li>Start with the ERA–Carob candidate built from the corrected ERA archive (<code>2026-11-23-issue94</code>) and the pinned Carob archive. An ERA observation is a retained outcome from <code>Data.Out</code>. A Carob observation is a row of its agronomy table. Each keeps its original row number within its own source. <a href="https://github.com/CGIAR-AgWise/era-carob/blob/fbe98c9bb6629f38c6934733f70e352b815148f5/audit/build.R">Candidate build</a> · <a href="https://github.com/CGIAR-AgWise/era-carob/blob/fbe98c9bb6629f38c6934733f70e352b815148f5/audit/inputs.json">Archive pins</a> · <a href="https://github.com/CGIAR-AgWise/era-carob/blob/fbe98c9bb6629f38c6934733f70e352b815148f5/report/field_dictionary.csv">Agronomic field dictionary</a></li>
-<li>Select observations with valid coordinates, an accepted planting day and a harvest day on or after planting. The preparation script screens ERA outcome rows with unresolved source-date holds and excludes recorded non-cassava seasons longer than 365 days. It groups observations by latitude, longitude, crop, planting date and harvest date. Each group gets one site-season ID. Local outputs include the season list (<code>site_seasons.csv</code>), the observation-to-season mapping (<code>row_keys.csv</code>) and exclusion counts by source and reason (<code>excluded.csv</code>). <a href="https://github.com/CGIAR-AgWise/era-carob/blob/fbe98c9bb6629f38c6934733f70e352b815148f5/climate/prepare_sites.R">Site preparation</a></li>
-<li>For each site-season, the full run selects planting dates from 1 February 1981 onward. Namita Joshi’s workflow uses CGIAR Climate Data Toolkit 0.1.0 to request daily CHIRPS v3 rainfall and ERA5-Land temperatures through Google Earth Engine. It requests the recorded planting-to-harvest interval explicitly and makes a separate rainfall request for the preceding 30 days. All observations in the same site-season share these weather estimates, including observations from different treatments. Rainfall measures precipitation at the grid cell. Irrigation status is available separately in the site-season table. <a href="https://github.com/CGIAR-AgWise/era-carob/blob/fbe98c9bb6629f38c6934733f70e352b815148f5/climate/run_climate.py">Extraction code</a> · <a href="https://github.com/CGIAR-AgWise/era-carob/blob/fbe98c9bb6629f38c6934733f70e352b815148f5/climate/docs/climate_report.Rmd">Namita’s methods and coverage report</a></li>
-<li>The handoff builder reads successful extraction results, checks the returned season dates against the request, and distributes each finite feature value to its observations using <code>row_keys.csv</code>. Missing features produce absent rows in the long table. The observation can therefore have any number of features from zero to eleven. Use the same build and extraction run for all files. Site-season numbers are assigned in group order and can change between builds. <a href="https://github.com/CGIAR-AgWise/era-carob/blob/fbe98c9bb6629f38c6934733f70e352b815148f5/climate/build_handoff.py">Handoff builder</a></li>
+<li>Start with the ERA–Carob candidate built from the corrected ERA archive (<code>2026-11-23-issue94</code>) and the pinned Carob archive. An ERA observation is a retained outcome from <code>Data.Out</code>. A Carob observation is a row of its agronomy table. Each keeps its original row number within its own source. <a href="https://github.com/peetmate/era-carob/blob/794a872f41691e3c55c3566a24d9a59bc4001fd4/audit/build.R">Candidate build</a> · <a href="https://github.com/peetmate/era-carob/blob/794a872f41691e3c55c3566a24d9a59bc4001fd4/audit/inputs.json">Archive pins</a> · <a href="https://github.com/peetmate/era-carob/blob/794a872f41691e3c55c3566a24d9a59bc4001fd4/report/field_dictionary.csv">Agronomic field dictionary</a></li>
+<li>Select observations with valid coordinates, an accepted planting day and a harvest day on or after planting. The preparation script screens ERA outcome rows with unresolved source-date holds and excludes recorded non-cassava seasons longer than 365 days. It groups observations by latitude, longitude, crop, planting date and harvest date. Each group gets one site-season ID. Local outputs include the season list (<code>site_seasons.csv</code>), the observation-to-season mapping (<code>row_keys.csv</code>) and exclusion counts by source and reason (<code>excluded.csv</code>). <a href="https://github.com/peetmate/era-carob/blob/794a872f41691e3c55c3566a24d9a59bc4001fd4/climate/prepare_sites.R">Site preparation</a></li>
+<li>For each site-season, the full run selects planting dates from 1 February 1981 onward. Namita Joshi’s workflow uses CGIAR Climate Data Toolkit 0.1.0 to request daily CHIRPS v3 rainfall and ERA5-Land temperatures through Google Earth Engine. It requests the recorded planting-to-harvest interval explicitly and makes a separate rainfall request for the preceding 30 days. All observations in the same site-season share these weather estimates, including observations from different treatments. Rainfall measures precipitation at the grid cell. Irrigation status is available separately in the site-season table. <a href="https://github.com/peetmate/era-carob/blob/794a872f41691e3c55c3566a24d9a59bc4001fd4/climate/run_climate.py">Extraction code</a> · <a href="https://github.com/peetmate/era-carob/blob/794a872f41691e3c55c3566a24d9a59bc4001fd4/climate/docs/climate_report.Rmd">Namita’s methods and coverage report</a></li>
+<li>The handoff builder reads successful extraction results, checks the returned season dates against the request, and distributes each finite feature value to its observations using <code>row_keys.csv</code>. Missing features produce absent rows in the long table. The observation can therefore have any number of features from zero to eleven. Use the same build and extraction run for all files. Site-season numbers are assigned in group order and can change between builds. <a href="https://github.com/peetmate/era-carob/blob/794a872f41691e3c55c3566a24d9a59bc4001fd4/climate/build_handoff.py">Handoff builder</a></li>
 </ol>
+<p>The project then matches each estimate back to its original observation using both source and source row. Each feature becomes a numeric column. A row without a match stays in the dataset with missing weather.</p>
 </section>
 <section id="strengths-biases-and-appropriate-uses" class="level2">
 <h2>Strengths, biases and appropriate uses</h2>
@@ -76,100 +80,21 @@ td code { overflow-wrap: anywhere }
 <tr>
 <td><strong>Coverage and selection</strong></td>
 <td>Explicit dates, source keys and season windows let users audit which observations received a feature. Namita’s report counts at least one feature for 10,978 of 110,277 ERA rows (10.0%) and 83,866 of 246,993 Carob rows (34.0%).</td>
-<td>Studies reporting precise dates and coordinates are preferentially represented. Date rules, pre-1981 coverage and different reporting practices can shift the mix of countries, crops and study years. Compare retained, linked and complete-feature counts by source, country, crop and year before generalising. <a href="https://github.com/CGIAR-AgWise/era-carob/blob/fbe98c9bb6629f38c6934733f70e352b815148f5/climate/docs/climate_report.Rmd">Coverage report</a> · <a href="https://github.com/CGIAR-AgWise/era-carob/blob/fbe98c9bb6629f38c6934733f70e352b815148f5/audit/check_climate.R">Coverage checker</a></td>
+<td>Studies reporting precise dates and coordinates are preferentially represented. Date rules, pre-1981 coverage and different reporting practices can shift the mix of countries, crops and study years. Compare retained, linked and complete-feature counts by source, country, crop and year before generalising. <a href="https://github.com/peetmate/era-carob/blob/794a872f41691e3c55c3566a24d9a59bc4001fd4/climate/docs/climate_report.Rmd">Coverage report</a> · <a href="https://github.com/peetmate/era-carob/blob/794a872f41691e3c55c3566a24d9a59bc4001fd4/audit/check_climate.R">Coverage checker</a></td>
 </tr>
 <tr>
 <td><strong>Agronomic meaning</strong></td>
 <td>A shared calendar gives a common seasonal exposure for treatments grown together. It supports descriptive comparisons across seasons.</td>
-<td>Rainfall alone cannot establish plant water stress. Irrigation, soils, cultivar and growth stage affect response. Season totals can conceal drought at flowering. Observations sharing a grid or site-season have correlated exposure. For yield analyses identify treatment arms and experimental units, allow for clustering and check management differences. <a href="https://github.com/CGIAR-AgWise/era-carob/blob/fbe98c9bb6629f38c6934733f70e352b815148f5/climate/hazard_yield.R">Yield comparison method</a></td>
+<td>Rainfall alone cannot establish plant water stress. Irrigation, soils, cultivar and growth stage affect response. Season totals can conceal drought at flowering. Observations sharing a grid or site-season have correlated exposure. For yield analyses identify treatment arms and experimental units, allow for clustering and check management differences. <a href="https://github.com/peetmate/era-carob/blob/794a872f41691e3c55c3566a24d9a59bc4001fd4/climate/hazard_yield.R">Yield comparison method</a></td>
 </tr>
 </tbody>
 </table>
-<p><strong>Weather completeness and hazard labels.</strong> A finite season summary can be calculated from an incomplete daily series. Verify the expected dates, one daily record per date, and nonmissing precipitation and temperatures before interpreting totals, zero counts or extremes. The separate hazard classifier compares the trial with a site-specific 1991–2020 baseline using the same start and duration. Its current implementation can count missing baseline rainfall as zero and missing temperature as a day below the heat threshold. Missing trial metrics can leave all hazard flags false and yield “normal”. Cross-year windows also have fewer usable reference years near the end of the baseline. Treat labels with incomplete trial or baseline weather as unknown and check the underlying daily series before using the yield contrasts. <a href="https://github.com/CGIAR-AgWise/era-carob/blob/fbe98c9bb6629f38c6934733f70e352b815148f5/climate/run_baseline.py">Baseline extraction</a> · <a href="https://github.com/CGIAR-AgWise/era-carob/blob/fbe98c9bb6629f38c6934733f70e352b815148f5/climate/classify_seasons.py">Classification rules</a></p>
-<p><strong>Reproducing a linkage.</strong> Record the input pins, toolkit version, provider, point, dates and grid identifier. Start a fresh extraction directory when changing the candidate or site list: sequential site-season IDs can be reassigned while the runner reuses successful cached files by ID. Validate the handoff against the original RDS and compare representative values with the provider grid or station observations. The repository checker verifies keys, dates, units and feature windows. Weather accuracy and daily completeness require those additional checks. <a href="https://github.com/CGIAR-AgWise/era-carob/blob/fbe98c9bb6629f38c6934733f70e352b815148f5/climate/run_climate.py">Extraction and cache logic</a> · <a href="https://github.com/CGIAR-AgWise/era-carob/blob/fbe98c9bb6629f38c6934733f70e352b815148f5/audit/check_climate.R">Handoff checker</a></p>
-</section>
-<section id="dictionary-for-climatecsv" class="level2">
-<h2>Dictionary for climate.csv</h2>
-<table>
-<thead>
-<tr>
-<th>Column</th>
-<th>Type</th>
-<th>Meaning and use</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>source</code></td>
-<td>Text</td>
-<td>Source of the agronomic observation, either <code>era</code> or <code>carob</code>. First part of the observation key.</td>
-</tr>
-<tr>
-<td><code>source_row</code></td>
-<td>Integer</td>
-<td>One-based row number in that source’s pinned input table. Second part of the observation key. The same number can occur in both sources.</td>
-</tr>
-<tr>
-<td><code>latitude</code></td>
-<td>Number</td>
-<td>Latitude of the trial point in decimal degrees, positive north.</td>
-</tr>
-<tr>
-<td><code>longitude</code></td>
-<td>Number</td>
-<td>Longitude of the trial point in decimal degrees, positive east.</td>
-</tr>
-<tr>
-<td><code>planting_date</code></td>
-<td>Date</td>
-<td>Accepted planting day for this observation, written as YYYY-MM-DD. Anchors both climate windows.</td>
-</tr>
-<tr>
-<td><code>window_start</code></td>
-<td>Date</td>
-<td>First day included in this feature, written as YYYY-MM-DD.</td>
-</tr>
-<tr>
-<td><code>window_end</code></td>
-<td>Date</td>
-<td>Last day included in this feature, written as YYYY-MM-DD.</td>
-</tr>
-<tr>
-<td><code>variable</code></td>
-<td>Text</td>
-<td>Feature name from the table below. Identifies which summary the row contains.</td>
-</tr>
-<tr>
-<td><code>units</code></td>
-<td>Text</td>
-<td>Unit for this value, stored as <code>mm</code>, <code>days</code> or <code>degC</code>.</td>
-</tr>
-<tr>
-<td><code>value</code></td>
-<td>Number</td>
-<td>Numeric summary for this observation, variable and window. Counts are whole days even when stored as decimals.</td>
-</tr>
-<tr>
-<td><code>grid_id</code></td>
-<td>Text</td>
-<td>Cell label calculated by the builder from the point and provider’s grid spacing (0.05° for CHIRPS, 0.1° for ERA5-Land). Several sites may share a cell.</td>
-</tr>
-<tr>
-<td><code>provider_version</code></td>
-<td>Text</td>
-<td>Identifies the climate product, Earth Engine source and toolkit version used for this feature. ERA5-Land is the weather product even when the observation source is Carob.</td>
-</tr>
-<tr>
-<td><code>site_season_id</code></td>
-<td>Text</td>
-<td>Run-local group identifier, e.g. <code>ss00001</code>. Links to <code>site_seasons.csv</code> for crop, dates and irrigation context.</td>
-</tr>
-</tbody>
-</table>
+<p><strong>Weather completeness and hazard labels.</strong> A finite season summary can be calculated from an incomplete daily series. Verify the expected dates, one daily record per date, and nonmissing precipitation and temperatures before interpreting totals, zero counts or extremes. The separate hazard classifier compares the trial with a site-specific 1991–2020 baseline using the same start and duration. Its current implementation can count missing baseline rainfall as zero and missing temperature as a day below the heat threshold. Missing trial metrics can leave all hazard flags false and yield “normal”. Cross-year windows also have fewer usable reference years near the end of the baseline. Treat labels with incomplete trial or baseline weather as unknown and check the underlying daily series before using the yield contrasts. <a href="https://github.com/peetmate/era-carob/blob/794a872f41691e3c55c3566a24d9a59bc4001fd4/climate/run_baseline.py">Baseline extraction</a> · <a href="https://github.com/peetmate/era-carob/blob/794a872f41691e3c55c3566a24d9a59bc4001fd4/climate/classify_seasons.py">Classification rules</a></p>
+<p><strong>Reproducing a linkage.</strong> Record the input pins, toolkit version, provider, point, dates and grid identifier. Start a fresh extraction directory when changing the candidate or site list: sequential site-season IDs can be reassigned while the runner reuses successful cached files by ID. Validate the handoff against the original RDS and compare representative values with the provider grid or station observations. The repository checker verifies keys, dates, units and feature windows. Weather accuracy and daily completeness require those additional checks. <a href="https://github.com/peetmate/era-carob/blob/794a872f41691e3c55c3566a24d9a59bc4001fd4/climate/run_climate.py">Extraction and cache logic</a> · <a href="https://github.com/peetmate/era-carob/blob/794a872f41691e3c55c3566a24d9a59bc4001fd4/audit/check_climate.R">Handoff checker</a></p>
 </section>
 <section id="dictionary-for-the-11-climate-variables" class="level2">
 <h2>Dictionary for the 11 climate variables</h2>
-<p>The ten <code>season_</code> variables cover planting day through harvest day, including both dates. The preplanting window covers planting day minus 30 through planting day minus 1, inclusive. The deployed thresholds and units below correspond to the <a href="https://github.com/CGIAR-AgWise/era-carob/blob/fbe98c9bb6629f38c6934733f70e352b815148f5/climate/uv.lock">locked toolkit version</a> and <a href="https://github.com/CGIAR-AgWise/era-carob/blob/fbe98c9bb6629f38c6934733f70e352b815148f5/climate/feature_windows.csv">machine-readable window definitions</a>.</p>
+<p>The ten <code>season_</code> variables cover planting day through harvest day, including both dates. The preplanting window covers planting day minus 30 through planting day minus 1, inclusive. The deployed thresholds and units below correspond to the <a href="https://github.com/peetmate/era-carob/blob/794a872f41691e3c55c3566a24d9a59bc4001fd4/climate/uv.lock">locked toolkit version</a> and <a href="https://github.com/peetmate/era-carob/blob/794a872f41691e3c55c3566a24d9a59bc4001fd4/climate/feature_windows.csv">machine-readable window definitions</a>.</p>
 <table>
 <thead>
 <tr>
@@ -249,36 +174,93 @@ td code { overflow-wrap: anywhere }
 </tbody>
 </table>
 </section>
-<section id="example-attach-rainfall-and-temperature-to-each-observation" class="level2">
-<h2>Example: attach rainfall and temperature to each observation</h2>
-<p>Run from the repository root with the local candidate and climate handoff from the same run. First validate the full handoff against the original RDS, including its input pins and ERA date-hold ledger. The checker writes per-variable coverage by source, country, crop and planting year. Supply the actual RDS path if your cache is elsewhere. <a href="https://github.com/CGIAR-AgWise/era-carob/blob/fbe98c9bb6629f38c6934733f70e352b815148f5/audit/check_climate.R">Handoff checker</a></p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">SF001_INPUTS</span><span class="op">=</span><span class="st">&quot;</span><span class="va">${SF001_INPUTS</span><span class="op">:-</span>downloaded_data/sf001-issue94<span class="va">}</span><span class="st">&quot;</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> audit/check_climate.R <span class="st">&quot;</span><span class="va">$SF001_INPUTS</span><span class="st">/sf001-review.rds&quot;</span> <span class="dt">\</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  climate/data/climate.csv climate/feature_windows.csv climate/data/coverage.csv</span></code></pre></div>
-<p>After the check succeeds, this R example adds two columns. A left join preserves all agronomic rows, including those with no weather. An observation with rainfall alone gets a rainfall value and <code>NA</code> for temperature. The uniqueness checks catch duplicate keys before reshaping can aggregate them.</p>
-<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(data.table)</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>cache <span class="ot">&lt;-</span> <span class="fu">Sys.getenv</span>(<span class="st">&quot;SF001_INPUTS&quot;</span>, <span class="st">&quot;downloaded_data/sf001-issue94&quot;</span>)</span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>obs <span class="ot">&lt;-</span> <span class="fu">as.data.table</span>(<span class="fu">readRDS</span>(<span class="fu">file.path</span>(cache, <span class="st">&quot;sf001-review.rds&quot;</span>)))</span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>weather <span class="ot">&lt;-</span> <span class="fu">fread</span>(<span class="st">&quot;climate/data/climate.csv&quot;</span>)</span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>key_cols <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;source&quot;</span>, <span class="st">&quot;source_row&quot;</span>)</span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>features <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;season_precip_total&quot;</span>, <span class="st">&quot;season_tmax_mean&quot;</span>)</span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>selected <span class="ot">&lt;-</span> weather[variable <span class="sc">%in%</span> features, .(source, source_row, variable, value)]</span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="sc">!</span><span class="fu">anyDuplicated</span>(obs, <span class="at">by =</span> key_cols),</span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>          <span class="sc">!</span><span class="fu">anyDuplicated</span>(selected, <span class="at">by =</span> <span class="fu">c</span>(key_cols, <span class="st">&quot;variable&quot;</span>)),</span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>          <span class="sc">!</span><span class="fu">any</span>(features <span class="sc">%in%</span> <span class="fu">names</span>(obs)))</span>
-<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>enriched <span class="ot">&lt;-</span> <span class="fu">copy</span>(obs)</span>
-<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (feature <span class="cf">in</span> features) {</span>
-<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>  vals <span class="ot">&lt;-</span> selected[variable <span class="sc">==</span> feature]</span>
-<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>  enriched[, (feature) <span class="sc">:=</span> <span class="cn">NA_real_</span>]</span>
-<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>  enriched[vals, on <span class="ot">=</span> key_cols, (feature) <span class="sc">:=</span> i.value]</span>
-<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">identical</span>(enriched[, ..key_cols], obs[, ..key_cols]))</span>
-<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>enriched[, .(<span class="at">observations =</span> .N,</span>
-<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>             <span class="at">with_rain =</span> <span class="fu">sum</span>(<span class="sc">!</span><span class="fu">is.na</span>(season_precip_total)),</span>
-<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>             <span class="at">with_both =</span> <span class="fu">sum</span>(<span class="fu">complete.cases</span>(season_precip_total, season_tmax_mean))),</span>
-<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>         by <span class="ot">=</span> source]</span></code></pre></div>
-<p>Count coverage for the variables your analysis needs. Namita’s December report counts 94,844 observations with <strong>at least one</strong> climate feature across 9,096 site-seasons. Several observations can share the same weather series. A finite total or day count also leaves open how many daily provider values were missing. Check daily coverage before interpreting a zero. The dry, wet, hot and normal labels discussed in the report are derived separately in <code>season_hazard.csv</code>. <a href="https://github.com/CGIAR-AgWise/era-carob/blob/fbe98c9bb6629f38c6934733f70e352b815148f5/climate/docs/climate_report.Rmd">Report</a> · <a href="https://github.com/CGIAR-AgWise/era-carob/blob/fbe98c9bb6629f38c6934733f70e352b815148f5/climate/classify_seasons.py">Season classification</a></p>
+<section id="how-the-project-builds-the-combined-file" class="level2">
+<h2>How the project builds the combined file</h2>
+<p>The production command <code>python climate/build_handoff.py</code> builds the intermediate weather table, validates it against the original candidate, and writes the combined RDS beside the candidate. The file retains the observation order and provenance attributes. Each available weather estimate is assigned once to its source observation and feature. The builder creates every declared weather column, even when a feature is entirely missing. Units, feature windows, grouped coverage and input SHA-256 hashes are stored in the RDS attribute <code>climate_metadata</code>. Keep the intermediate CSV as row-level evidence of the provider, grid cell and dates. <a href="https://github.com/peetmate/era-carob/blob/794a872f41691e3c55c3566a24d9a59bc4001fd4/climate/build_handoff.py">Build code</a> · <a href="https://github.com/peetmate/era-carob/blob/794a872f41691e3c55c3566a24d9a59bc4001fd4/audit/check_climate.R">Validation and merge</a></p>
+<p>For maintainers with the complete handoff already in hand, run this final step from the repository root:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">SF001_INPUTS</span><span class="op">=</span><span class="st">&quot;</span><span class="va">${SF001_INPUTS</span><span class="op">:-</span>downloaded_data/sf001-issue94<span class="va">}</span><span class="st">&quot;</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> audit/check_climate.R <span class="st">&quot;</span><span class="va">$SF001_INPUTS</span><span class="st">/sf001-review.rds&quot;</span> <span class="dt">\</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  climate/data/climate.csv climate/feature_windows.csv climate/data/coverage.csv <span class="dt">\</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;</span><span class="va">$SF001_INPUTS</span><span class="st">/era-carob-climate.rds&quot;</span></span></code></pre></div>
+</section>
+<section id="producer-reference-the-13-columns-of-the-intermediate-climatecsv" class="level2">
+<h2>Producer reference: the 13 columns of the intermediate climate.csv</h2>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Type</th>
+<th>Meaning and use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>source</code></td>
+<td>Text</td>
+<td>Source of the agronomic observation, either <code>era</code> or <code>carob</code>. First part of the observation key.</td>
+</tr>
+<tr>
+<td><code>source_row</code></td>
+<td>Integer</td>
+<td>One-based row number in that source’s pinned input table. Second part of the observation key. The same number can occur in both sources.</td>
+</tr>
+<tr>
+<td><code>latitude</code></td>
+<td>Number</td>
+<td>Latitude of the trial point in decimal degrees, positive north.</td>
+</tr>
+<tr>
+<td><code>longitude</code></td>
+<td>Number</td>
+<td>Longitude of the trial point in decimal degrees, positive east.</td>
+</tr>
+<tr>
+<td><code>planting_date</code></td>
+<td>Date</td>
+<td>Accepted planting day for this observation, written as YYYY-MM-DD. Anchors both climate windows.</td>
+</tr>
+<tr>
+<td><code>window_start</code></td>
+<td>Date</td>
+<td>First day included in this feature, written as YYYY-MM-DD.</td>
+</tr>
+<tr>
+<td><code>window_end</code></td>
+<td>Date</td>
+<td>Last day included in this feature, written as YYYY-MM-DD.</td>
+</tr>
+<tr>
+<td><code>variable</code></td>
+<td>Text</td>
+<td>Feature name from the table below. Identifies which summary the row contains.</td>
+</tr>
+<tr>
+<td><code>units</code></td>
+<td>Text</td>
+<td>Unit for this value, stored as <code>mm</code>, <code>days</code> or <code>degC</code>.</td>
+</tr>
+<tr>
+<td><code>value</code></td>
+<td>Number</td>
+<td>Numeric summary for this observation, variable and window. Counts are whole days even when stored as decimals.</td>
+</tr>
+<tr>
+<td><code>grid_id</code></td>
+<td>Text</td>
+<td>Cell label calculated by the builder from the point and provider’s grid spacing (0.05° for CHIRPS, 0.1° for ERA5-Land). Several sites may share a cell.</td>
+</tr>
+<tr>
+<td><code>provider_version</code></td>
+<td>Text</td>
+<td>Identifies the climate product, Earth Engine source and toolkit version used for this feature. ERA5-Land is the weather product even when the observation source is Carob.</td>
+</tr>
+<tr>
+<td><code>site_season_id</code></td>
+<td>Text</td>
+<td>Run-local group identifier, e.g. <code>ss00001</code>. Links to <code>site_seasons.csv</code> for crop, dates and irrigation context.</td>
+</tr>
+</tbody>
+</table>
 </section>
 
 </main></body></html>

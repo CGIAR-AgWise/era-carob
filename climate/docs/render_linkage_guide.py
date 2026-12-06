@@ -7,7 +7,7 @@ from urllib.parse import urljoin
 
 DOCS = Path(__file__).resolve().parent
 # Pin linked code, definitions and audit evidence to the documented workflow.
-BASE = "https://github.com/CGIAR-AgWise/era-carob/blob/fbe98c9bb6629f38c6934733f70e352b815148f5/climate/docs/"
+BASE = "https://github.com/peetmate/era-carob/blob/794a872f41691e3c55c3566a24d9a59bc4001fd4/climate/docs/"
 
 
 def repository_link(match):
