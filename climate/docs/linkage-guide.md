@@ -2,6 +2,8 @@
 
 Use `climate/data/climate.csv` to attach gridded rainfall and temperature summaries to the observations in `sf001-review.rds`. Each climate record gives **one value for one variable for one original observation**. Join the two files using **both `source` and `source_row`** from the same build. For a table with one row per observation, first turn the selected climate variables into columns, as in the example below.
 
+[Run the example in Google Colab](https://colab.research.google.com/github/peetmate/era-carob/blob/b3cbe24cb14cfd8441dc4477f376f1fcdde547cc/climate/colab/join_observation_climate.ipynb), or [view the R notebook](../colab/join_observation_climate.ipynb). Start with the built-in observations, then switch to your own candidate and climate handoff.
+
 ## How a season gets its weather
 
 1. Start with the ERA–Carob candidate built from the corrected ERA archive (`2026-11-23-issue94`) and the pinned Carob archive. An ERA observation is a retained outcome from `Data.Out`. A Carob observation is a row of its agronomy table. Each keeps its original row number within its own source. [Candidate build](../../audit/build.R) · [Archive pins](../../audit/inputs.json) · [Agronomic field dictionary](../../report/field_dictionary.csv)
