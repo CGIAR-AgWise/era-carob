@@ -17,15 +17,13 @@ cat(readLines("docs/partners/banner.html"), sep="\n")
 
 ERA × Carob brings [Evidence for Resilient Agriculture](https://github.com/ERAgriculture) and [Carob](https://github.com/carob-data) observations into one agronomic dataset. Its climate component attaches rainfall and temperature for the crop’s recorded growing season to each eligible observation. Users open **`era-carob-climate.rds`** once. The review build has 351 agronomic and provenance fields plus 11 weather fields. Observations without weather remain in the table.
 
-**Availability.** The full weather handoff and a distribution location for the combined file are pending. The reader example runs now with four illustrative observations.
-
-For daily rainfall and minimum/maximum temperature at a site, the producer can build a matching offline SQLite companion with `make daily`. The full trial-period daily companion also awaits production extraction.
+**Find the latest dataset.** Check the [official ERA–Carob release list](https://github.com/CGIAR-AgWise/era-carob/releases) for the newest dataset version with an `era-carob-climate.rds` asset or a linked data record. Save its version and link when downloading. The daily SQLite companion must come from the same dataset version. As of 8 December 2026 there is no published release. See [download the dataset from R](climate/docs/linkage-guide.md#download-the-dataset-from-r) for a scriptable download. You can explore four illustrative observations in the R Colab below.
 
 ### Start here
 
 | What you want to do | Where to start |
 |---|---|
-| Use the merged data | [Open the dataset guide (HTML)](https://htmlpreview.github.io/?https://github.com/peetmate/era-carob/blob/5309fea928a43036d8ff8a90ffaa5ca464199f81/climate/docs/linkage-guide.html) for the file layout, interpretation and limitations. [Explore one table in R Colab](https://colab.research.google.com/github/peetmate/era-carob/blob/08068d6b88a41aefaa63b7beaa68e07eb7a44025/climate/colab/join_observation_climate.ipynb). |
+| Use the merged data | [Open the dataset guide (HTML)](https://htmlpreview.github.io/?https://github.com/peetmate/era-carob/blob/d84f3e17d9d1f1f8bd5dc36b14c43355fc1c3222/climate/docs/linkage-guide.html) for the file layout, interpretation and limitations. [Explore one table in R Colab](https://colab.research.google.com/github/peetmate/era-carob/blob/fecd74b855d1a55fbc7bcf9ba80ec3e17aaea9de/climate/colab/join_observation_climate.ipynb). |
 | Look up a field | [Schema and dictionaries](docs/SF-003.md) covers the original fields, weather definitions, units and source mappings. |
 | Reproduce the build | From the repository root, `make candidate` verifies the pinned archives and builds the observations. With the matching extraction, `make dataset CLIMATE_HANDOFF=/path/to/climate.csv` validates the weather and writes the combined RDS beside the candidate. [Dependencies and inputs](#build-and-inspect-the-candidate) · [Climate producer workflow](climate/README.md). |
 
