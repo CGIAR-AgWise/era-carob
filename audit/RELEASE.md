@@ -93,7 +93,7 @@ identifying the relevant files/sections and their different claims. This is one
 innovation and its documentation knowledge product, **not two knowledge products**.
 SF-007 remains an SF-001 component, not an additional innovation count.
 
-Archive one reviewed software version on Zenodo. Distribute the combined observations, production weather handoff and daily weather through one versioned SFP Data Hub dataset record. Record the software DOI among related identifiers. Request a distinct dataset DOI through the data publisher and retain the original source DOIs, URLs and checksums.
+Archive one reviewed software version on Zenodo. Distribute the combined observations, production weather handoff and daily weather through one versioned SFP Data Hub dataset record. Record the software DOI among related identifiers. The recommended route is an Alliance TIP submission for a single Harvard Dataverse dataset. Use its published DOI and version in the SFP catalogue and retain the original source DOIs, URLs and checksums.
 
 | Identifier/state | What it establishes |
 |---|---|

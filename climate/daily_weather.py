@@ -1,4 +1,4 @@
-"""Build an indexed daily-weather companion for the combined observation RDS."""
+"""Legacy RDS-to-SQLite workflow. Use make daily for the current Parquet products."""
 import argparse
 from datetime import date, timedelta
 from hashlib import sha256
