@@ -86,3 +86,6 @@ climate/daily_windows.R
 climate/daily_weather.py
 climate/test_daily_weather.py
 script/download_dataset.R
+climate/convert_handoff.R
+climate/daily_parquet.py
+climate/test_daily_parquet.py

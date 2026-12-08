@@ -10,7 +10,7 @@
   "cgspace_record_count": 1,
   "tip_id": null,
   "cgspace_handle": null,
-  "zenodo_deposition": "optional; no separate deposits required",
+  "zenodo_deposition": "Planned versioned software archive",
   "version_doi": null,
   "concept_doi": null,
   "record_scope": "Describe and provide access to SF-003 schema documentation; link the SF-001 pipeline, exact source revision and validation evidence.",
@@ -20,5 +20,7 @@
   },
   "counting_rule": "One innovation and its documentation knowledge product; not two knowledge products. SF-007 is a component of SF-001.",
   "eligibility": "Confirm publication type, documentation coverage and current-cycle reporting eligibility with library/reporting team before submission.",
-  "approval": "Exact metadata, creators/order, rights and files require approval before TIP entry or publication."
+  "approval": "Exact metadata, creators/order, rights and files require approval before TIP entry or publication.",
+  "dataset_host": "SFP Data Hub",
+  "dataset_doi": null
 }

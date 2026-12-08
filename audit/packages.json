@@ -16,7 +16,7 @@
     "version": "0.1",
     "manifest": "audit/package-files.txt",
     "archive_prefix": "sf001-v0.1-review/",
-    "scope": "Pinned agronomic transformation, season-based weather extraction, validated enrichment and reader examples. Full production handoff and model-use validation pending.",
+    "scope": "Pinned agronomic transformation, season-based weather extraction, validated enrichment and reader examples. Production handoff and merged Parquet verified. Model-specific validation pending.",
     "citation_file": "CITATION.cff",
     "credits": {
       "Cedric Ngakou": "transformation and merge",

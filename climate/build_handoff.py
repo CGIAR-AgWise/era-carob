@@ -3,12 +3,12 @@ audit/check_climate.R validates (see audit/RELEASE.md, "Climate handoff").
 
 Run from the repo root after climate/run_climate.py:
   uv run --project climate python climate/build_handoff.py
-The CLI also validates the handoff and writes era-carob-climate.rds beside the
+The CLI also validates the handoff and writes era-carob-climate.parquet beside the
 source candidate in SF001_INPUTS (default downloaded_data/sf001-issue94).
 
 Outputs:
   climate/feature_windows.csv   one row per variable: units, provider, window rule (committed)
-  climate/data/climate.csv      one row per source row x variable (the hand-off)
+  climate/data/climate.parquet      one row per source row x variable (the hand-off)
   climate/data/climate_runs.csv    per site-season: crop, toolkit crop used, warnings
 """
 
@@ -106,7 +106,10 @@ def main():
             .merge(ss[["site_season_id", "latitude", "longitude", "planting_date"]], on="site_season_id"))
     cols = ["source", "source_row", "latitude", "longitude", "planting_date", "window_start", "window_end",
             "variable", "units", "value", "grid_id", "provider_version", "site_season_id"]
-    out[cols].to_csv("climate/data/climate.csv", index=False)
+    for field in ("planting_date", "window_start", "window_end"):
+        out[field] = pd.to_datetime(out[field], format="%Y-%m-%d").dt.date
+    out[cols].to_parquet("climate/data/climate.parquet", index=False, compression="zstd",
+                         compression_level=9, row_group_size=65536)
     pd.DataFrame(meta).to_csv("climate/data/climate_runs.csv", index=False)
     print(f"site-seasons: {v.site_season_id.nunique()} | variables: {v.variable.nunique()} | "
           f"hand-off rows: {len(out)} ({out[['source', 'source_row']].drop_duplicates().shape[0]} source rows)")
@@ -119,6 +122,6 @@ if __name__ == "__main__":
         raise SystemExit(f"Missing corrected candidate: {candidate}. Set SF001_INPUTS to its directory.")
     main()
     subprocess.run([
-        "Rscript", "audit/check_climate.R", str(candidate), "climate/data/climate.csv",
-        "climate/feature_windows.csv", "climate/data/coverage.csv", str(cache / "era-carob-climate.rds"),
+        "Rscript", "audit/check_climate.R", str(candidate), "climate/data/climate.parquet",
+        "climate/feature_windows.csv", "climate/data/coverage.csv", str(cache / "era-carob-climate.parquet"),
     ], check=True)
