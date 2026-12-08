@@ -286,7 +286,5 @@ source release retains 900 unresolved row/field findings: no inferred
 century, year or missing day, and no automatic filling of held dates.
 Climate handoff checks reject held ERA outcome rows. See [date
 precision, provenance and
-holds](docs/SF-003.md#date-origin-precision-and-source-holds). No
-reviewed climate output is available in this repository; climate and
-model readiness remain unverified. Namita owns climate integration and
+holds](docs/SF-003.md#date-origin-precision-and-source-holds). Climate has been extracted for 9,096 of 9,097 eligible site-seasons (94,844 observations; an observation needs an exact harvest date as well as a planting date), and the handoff passes `audit/check_climate.R`. See the [climate linkage report](https://cgiar-agwise.github.io/era-carob/climate/docs/climate_report.html). The handoff file is held outside the repository pending an approved distribution location, and Cedric's review of the transformation is outstanding. Namita owns climate integration and
 source interpretation; Cedric reviews the transformation.
