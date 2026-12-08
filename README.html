@@ -366,17 +366,16 @@ Agriculture</a> and <a href="https://github.com/carob-data">Carob</a>
 observations into one agronomic dataset. Its climate component attaches
 rainfall and temperature for the crop’s recorded growing season to each
 eligible observation. Users open
-<strong><code>era-carob-climate.rds</code></strong> once. The review
+<strong><code>era-carob-climate.parquet</code></strong> once. The review
 build has 351 agronomic and provenance fields plus 11 weather fields.
 Observations without weather remain in the table.</p>
-<p><strong>Find the latest dataset.</strong> Check the <a href="https://github.com/CGIAR-AgWise/era-carob/releases">official
-ERA–Carob release list</a> for the newest dataset version with an
-<code>era-carob-climate.rds</code> asset or a linked data record. Save
-its version and link when downloading. The daily SQLite companion must
-come from the same dataset version. As of 8 December 2026 there is no
-published release. See <a href="climate/docs/linkage-guide.md#download-the-dataset-from-r">download
-the dataset from R</a> for a scriptable download. You can explore four
-illustrative observations in the R Colab below.</p>
+<p><strong>Find the latest dataset.</strong> Open the <a href="https://cgiar-sustainable-farming.github.io/">SFP Data Hub</a> and
+look for <strong>ERA–Carob agronomy and seasonal weather</strong>.
+Choose a published dataset version and copy its Parquet distribution URL
+and SHA-256. The Hub record and download URLs are pending. Until
+publication, the R Colab opens a four-observation example. For daily
+data, use the daily file from the same record. <a href="climate/docs/linkage-guide.md#download-the-dataset-from-r">Download
+from R</a>.</p>
 <div id="start-here" class="section level3">
 <h3>Start here</h3>
 <table>
@@ -393,9 +392,9 @@ illustrative observations in the R Colab below.</p>
 <tbody>
 <tr class="odd">
 <td>Use the merged data</td>
-<td><a href="https://htmlpreview.github.io/?https://github.com/peetmate/era-carob/blob/d84f3e17d9d1f1f8bd5dc36b14c43355fc1c3222/climate/docs/linkage-guide.html">Open
+<td><a href="https://htmlpreview.github.io/?https://github.com/peetmate/era-carob/blob/7b9a105e46647a8ed71c2e226fddfa1c327d4bc5/climate/docs/linkage-guide.html">Open
 the dataset guide (HTML)</a> for the file layout, interpretation and
-limitations. <a href="https://colab.research.google.com/github/peetmate/era-carob/blob/fecd74b855d1a55fbc7bcf9ba80ec3e17aaea9de/climate/colab/join_observation_climate.ipynb">Explore
+limitations. <a href="https://colab.research.google.com/github/peetmate/era-carob/blob/525aa2ffca0bd802331365308d82c9733a123062/climate/colab/join_observation_climate.ipynb">Explore
 one table in R Colab</a>.</td>
 </tr>
 <tr class="even">
@@ -412,8 +411,11 @@ original fields, weather definitions, units and source mappings.</td>
 <td>From the repository root, <code>make candidate</code> verifies the
 pinned archives and builds the observations. With the matching
 extraction,
-<code>make dataset CLIMATE_HANDOFF=/path/to/climate.csv</code> validates
-the weather and writes the combined RDS beside the candidate. <a href="#build-and-inspect-the-candidate">Dependencies and inputs</a> · <a href="climate/README.md">Climate producer workflow</a>.</td>
+<code>make dataset CLIMATE_HANDOFF=/path/to/climate.parquet</code>
+validates the weather and writes the combined Parquet beside the
+candidate. <a href="#build-and-inspect-the-candidate">Dependencies and
+inputs</a> · <a href="climate/README.md">Climate producer
+workflow</a>.</td>
 </tr>
 </tbody>
 </table>
@@ -489,8 +491,8 @@ and link to the pipeline and validation evidence for SF-001. Reuse the
 same verified handle in both reporting entries, with the relevant
 files/sections and distinct claims identified. This is one innovation
 and its documentation knowledge product, not two knowledge products or
-two datasets. <strong>Separate Zenodo deposits or DOIs are not required
-by this plan.</strong></p>
+two datasets. Archive the versioned software on Zenodo and link its DOI
+from the SFP Hub dataset metadata.</p>
 <p>The documented snapshot identifies the pinned inputs and schema, not
 a rights-cleared dataset publication.</p>
 <p>Cedric leads transformation/merge review; Namita leads climate
@@ -529,7 +531,7 @@ cd era-carob
 git switch main
 git pull --ff-only
 git rev-parse HEAD
-Rscript -e &#39;install.packages(c(&quot;dplyr&quot;,&quot;tidyr&quot;,&quot;stringr&quot;,&quot;jsonlite&quot;,&quot;data.table&quot;,&quot;digest&quot;), repos=&quot;https://cloud.r-project.org&quot;)&#39;
+Rscript -e &#39;install.packages(c(&quot;dplyr&quot;,&quot;tidyr&quot;,&quot;stringr&quot;,&quot;jsonlite&quot;,&quot;data.table&quot;,&quot;digest&quot;,&quot;arrow&quot;), repos=&quot;https://cloud.r-project.org&quot;)&#39;
 export SF001_INPUTS=&quot;$PWD/downloaded_data/sf001-issue94&quot;
 python3 audit/prepare.py &quot;$SF001_INPUTS&quot;
 Rscript audit/build.R

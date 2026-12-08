@@ -17,12 +17,12 @@ m <- rbind(held,clear)
 attr(m,"input_archives") <- attr(candidate,"input_archives")
 attr(m,"era_date_holds") <- holds
 dir <- tempfile(); dir.create(dir)
-paths <- file.path(dir,c("candidate.rds","climate.csv","rules.csv","coverage.csv"))
+paths <- file.path(dir,c("candidate.rds","climate.parquet","rules.csv","coverage.csv"))
 fwrite(data.table(variable="rain",units="mm",provider_version="synthetic-test",
                   start_anchor="planting",start_days=0L,end_anchor="planting",end_days=0L),paths[3])
 check <- function(x,row) {
   saveRDS(x,paths[1])
-  fwrite(row[,.(source,source_row,latitude,longitude,planting_date,
+  arrow::write_parquet(row[,.(source,source_row,latitude,longitude,planting_date,
                 window_start=planting_date,window_end=planting_date,
                 variable="rain",units="mm",value=1,grid_id="synthetic-test",provider_version="synthetic-test")],paths[2])
   system2("Rscript",c("audit/check_climate.R",shQuote(paths)),stdout=FALSE,stderr=FALSE)
