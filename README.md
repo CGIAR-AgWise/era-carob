@@ -24,14 +24,16 @@ list](https://github.com/CGIAR-AgWise/era-carob/releases) for the newest
 dataset version with an `era-carob-climate.rds` asset or a linked data
 record. Save its version and link when downloading. The daily SQLite
 companion must come from the same dataset version. As of 8 December 2026
-there is no published release. You can explore four illustrative
-observations in the R Colab below.
+there is no published release. See [download the dataset from
+R](climate/docs/linkage-guide.md#download-the-dataset-from-r) for a
+scriptable download. You can explore four illustrative observations in
+the R Colab below.
 
 ### Start here
 
 | What you want to do | Where to start |
 |----|----|
-| Use the merged data | [Open the dataset guide (HTML)](https://htmlpreview.github.io/?https://github.com/peetmate/era-carob/blob/a7b36fd88b859ba358c0372048ee54b2abf2e718/climate/docs/linkage-guide.html) for the file layout, interpretation and limitations. [Explore one table in R Colab](https://colab.research.google.com/github/peetmate/era-carob/blob/ffbbb624ffee97a6abc4a75ab365a6a19554e0c4/climate/colab/join_observation_climate.ipynb). |
+| Use the merged data | [Open the dataset guide (HTML)](https://htmlpreview.github.io/?https://github.com/peetmate/era-carob/blob/d84f3e17d9d1f1f8bd5dc36b14c43355fc1c3222/climate/docs/linkage-guide.html) for the file layout, interpretation and limitations. [Explore one table in R Colab](https://colab.research.google.com/github/peetmate/era-carob/blob/fecd74b855d1a55fbc7bcf9ba80ec3e17aaea9de/climate/colab/join_observation_climate.ipynb). |
 | Look up a field | [Schema and dictionaries](docs/SF-003.md) covers the original fields, weather definitions, units and source mappings. |
 | Reproduce the build | From the repository root, `make candidate` verifies the pinned archives and builds the observations. With the matching extraction, `make dataset CLIMATE_HANDOFF=/path/to/climate.csv` validates the weather and writes the combined RDS beside the candidate. [Dependencies and inputs](#build-and-inspect-the-candidate) · [Climate producer workflow](climate/README.md). |
 
