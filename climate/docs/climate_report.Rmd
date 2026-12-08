@@ -17,7 +17,7 @@ output:
 What it does: one page on the climate linkage: how the data were connected,
   which climate values, how many papers and observations, and how yields in
   dry / wet / hot seasons compare with normal seasons.
-Reads: climate/data/site_seasons.csv, row_keys.csv, climate.csv,
+Reads: climate/data/site_seasons.csv, row_keys.csv, climate.parquet,
        season_hazard.csv, hazard_yield.csv, climate/feature_windows.csv,
        downloaded_data/sf001-issue94/sf001-review.rds
 Run from the repo root:
@@ -42,7 +42,7 @@ theme_set(theme_minimal(base_size = 13) +
 ```{r data}
 ss   <- fread(file.path(D, "site_seasons.csv"), colClasses = list(character = c("planting_date", "harvest_date")))
 keys <- fread(file.path(D, "row_keys.csv"))
-clim <- fread(file.path(D, "climate.csv"), select = c("source", "source_row", "site_season_id"))
+clim <- as.data.table(arrow::read_parquet(file.path(D, "climate.parquet"), col_select = c("source", "source_row", "site_season_id")))
 hz   <- fread(file.path(D, "season_hazard.csv"))
 hy   <- fread(file.path(D, "hazard_yield.csv"))
 fw   <- fread("climate/feature_windows.csv")

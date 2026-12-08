@@ -96,7 +96,7 @@ if (length(args) == 5L) {
     meta$input_sha256 <- as.list(meta$input_sha256)
     provenance <- list(input_archives=current, era_date_holds=attr(m, "era_date_holds"),
                        climate_metadata=meta)
-    # Compress the bulky grouped coverage ledger separately to keep remote footer reads small.
+    # Store the repetitive coverage ledger as zlib-compressed JSON for small footer reads.
     coverage_json <- jsonlite::toJSON(meta$coverage, dataframe="rows", na="null", digits=NA)
     provenance$climate_metadata$coverage <- NULL
     provenance$climate_metadata$coverage_zlib_base64 <- jsonlite::base64_enc(

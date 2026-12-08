@@ -4,60 +4,52 @@
 
 ## Find the latest ERA–Carob dataset
 
-1. Open the [official ERA–Carob releases](https://github.com/CGIAR-AgWise/era-carob/releases). Look for the newest **dataset** release that lists `era-carob-climate.rds` under **Assets** or links to a data record containing it. GitHub’s **Source code** ZIP contains the project code.
-2. Download **`era-carob-climate.rds`** from that release or data record. Record the dataset version and link. For daily weather, download **`era-carob-daily.sqlite`** from the same version.
-3. Save the RDS in your R project folder. Run `getwd()` in R to see which folder the example below reads from. If you saved the file elsewhere, use its full path in `readRDS()`.
-
-**Availability checked 8 December 2026:** the repository has no published release and the project has not announced a download for the full combined dataset. For a first look today, [explore the combined dataset in R Colab](https://colab.research.google.com/github/peetmate/era-carob/blob/fecd74b855d1a55fbc7bcf9ba80ec3e17aaea9de/climate/colab/join_observation_climate.ipynb) with four illustrative observations.
+Open the [SFP Data Hub](https://cgiar-sustainable-farming.github.io/) and look for **ERA–Carob agronomy and seasonal weather**. Choose a published dataset version and copy its Parquet distribution URL and SHA-256. The Hub record and download URLs are pending. Until publication, the R Colab opens a four-observation example. For daily data, use the daily file from the same record.
 
 ## Download the dataset from R
 
-Use the following from any R project. The helper checks stable releases in the official CGIAR-AgWise repository and finds the newest one with the combined RDS attached. If the project distributes the dataset through an external record instead, follow the link in the release notes. While no asset is published, the helper stops with an availability message.
+Set `ERA_CAROB_DATA_URL` and `ERA_CAROB_DATA_SHA256` to the values from the same Hub record. The helper verifies the download.
 
 ```r
-# First use only
-install.packages(c("jsonlite", "digest"))
+# Install once
+install.packages(c("arrow", "digest"))
 
-source("https://raw.githubusercontent.com/peetmate/era-carob/3171fb310c3cff14b6819fcf905b4fe6220245b4/script/download_dataset.R")
-data_release <- download_era_carob()
-observations <- as.data.frame(readRDS(data_release$files[["era-carob-climate.rds"]]))
-data_release$tag  # record this with your analysis
+# From the repository checkout
+source("script/download_dataset.R")
+dataset_path <- download_era_carob(Sys.getenv("ERA_CAROB_DATA_URL"),
+                                   Sys.getenv("ERA_CAROB_DATA_SHA256"))
+observations <- arrow::read_parquet(dataset_path)
 ```
-
-Set `daily = TRUE` to download the matching daily SQLite file as well. To repeat an analysis, pass the previously recorded tag as `tag = "your-recorded-tag"`. Files are saved under `era-carob-data/` in a release-specific folder. Downloads are checked against the asset size and the SHA-256 checksum when GitHub supplies one.
 
 ## Open a file downloaded manually
 
 Each row contains the original agronomic fields and eleven weather columns. For example, `season_precip_total` gives rainfall in millimetres during the crop season. Missing weather is `NA`; recorded zero rainfall stays zero.
 
 ```r
-observations <- as.data.frame(readRDS("era-carob-climate.rds"))
+observations <- as.data.frame(arrow::read_parquet("era-carob-climate.parquet"))
 head(observations[c("source", "source_row", "crop", "yield", "season_precip_total", "season_tmax_mean")])
 ```
 
-[Explore the combined dataset in R Colab](https://colab.research.google.com/github/peetmate/era-carob/blob/fecd74b855d1a55fbc7bcf9ba80ec3e17aaea9de/climate/colab/join_observation_climate.ipynb) · [See how the project extracts weather in Python Colab](https://colab.research.google.com/github/peetmate/era-carob/blob/08f84904563a792e10df8dae3de3138e46ab2ea6/climate/colab/extract_site_season.ipynb)
+[Explore the combined dataset in R Colab](https://colab.research.google.com/github/peetmate/era-carob/blob/525aa2ffca0bd802331365308d82c9733a123062/climate/colab/join_observation_climate.ipynb) · [See how the project extracts weather in Python Colab](https://colab.research.google.com/github/peetmate/era-carob/blob/525aa2ffca0bd802331365308d82c9733a123062/climate/colab/extract_site_season.ipynb)
 
 ## Look up daily rain and temperature
 
-Seasonal columns answer questions such as “How much rain fell between planting and harvest?” To see **which days were wet or hot**, use the companion file **`era-carob-daily.sqlite`**. It is a regular SQLite database, readable offline in R, Python or a SQLite browser. The producer creates it for the exact combined RDS. Distribution of the full daily file is pending.
-
-**Find one observation.** Open the companion next to the combined dataset. The example below retrieves the recorded maize season for ERA row 6964, including 30 days before planting. Replace the two key values with `source` and `source_row` from your observation. The query returns the daily series in date order. Repeated treatments at the same location share a series.
+Open `era-carob-daily.parquet` from the same Hub version. Each row identifies a site by latitude and longitude and a calendar day. Rainfall (`rain_mm`) is in mm/day. Minimum and maximum air temperature (`tmin_c`, `tmax_c`) are in °C. Null values indicate missing estimates. A zero is a returned rainfall estimate of zero. The Parquet footer records the matching observation file SHA-256 and both provider IDs.
 
 ```r
-db <- DBI::dbConnect(RSQLite::SQLite(), "era-carob-daily.sqlite", flags = RSQLite::SQLITE_RO)
-weather <- DBI::dbGetQuery(db, "
-  SELECT d.date, d.rain_mm, d.tmin_c, d.tmax_c
-  FROM observations o JOIN daily d USING (site_id)
-  WHERE o.source = ? AND o.source_row = ?
-    AND d.date BETWEEN date(o.planting_date, '-30 days') AND o.harvest_date
-  ORDER BY d.date", params = list("era", 6964L))
+obs <- observations[observations$source == "era" & observations$source_row == 6964L, ]
+stopifnot(nrow(obs) == 1L)
+days <- arrow::open_dataset("era-carob-daily.parquet")
+weather <- days |>
+  dplyr::filter(latitude == !!obs$latitude, longitude == !!obs$longitude,
+                date >= !!(as.Date(obs$planting_date) - 30),
+                date <= !!as.Date(obs$harvest_date)) |>
+  dplyr::collect() |>
+  dplyr::arrange(date)
 head(weather)
-DBI::dbDisconnect(db)
 ```
 
-**Browse by site.** Open `sites` for its latitude, longitude and `site_id`; filter `daily` by that ID. One row represents one site and calendar day. Rainfall is CHIRPS v3 RNL in mm/day. Minimum and maximum daily air temperatures are ERA5-Land in °C. A database NULL (NA in R) means missing provider data. Zero rainfall means a returned value of zero. The `metadata` table gives provider identifiers, toolkit version and the companion RDS SHA-256.
-
-**Time coverage.** The producer requests the union of the 30-day preplanting and planting-to-harvest windows at each distinct coordinate pair among observations with at least one linked seasonal feature. A gap between trials can therefore have no rows. An observation without linked seasonal weather has no observation lookup in this companion. These are trial-period provider estimates. The 1991–2020 baseline used to classify seasons is a different product. The daily builder fetches the daily grids explicitly. To audit agreement with a previous seasonal extraction, compare sums, extremes and daily completeness over the identical dates. [Daily build instructions](../README.md#daily-weather)
+**Time coverage.** The producer requests the union of the 30-day preplanting and planting-to-harvest windows at each distinct coordinate pair among observations with at least one linked seasonal feature. A gap between trials can therefore have no rows. An observation without linked seasonal weather has no observation lookup in this companion. These are trial-period provider estimates. The 1991–2020 baseline used to classify seasons is a different product. The daily builder samples each provider’s native grid at the trial coordinates. To audit agreement with a previous seasonal extraction, compare sums, extremes and daily completeness over the identical dates. [Daily build instructions](../README.md#daily-weather)
 
 ## From a published trial to a climate exposure
 
@@ -119,18 +111,18 @@ The ten `season_` variables cover planting day through harvest day, including bo
 
 ## How the project builds the combined file
 
-The production command `python climate/build_handoff.py` builds the intermediate weather table, validates it against the original candidate, and writes the combined RDS beside the candidate. The file retains the observation order and provenance attributes. Each available weather estimate is assigned once to its source observation and feature. The builder creates every declared weather column, even when a feature is entirely missing. Units, feature windows, grouped coverage and input SHA-256 hashes are stored in the RDS attribute `climate_metadata`. Keep the intermediate CSV as row-level evidence of the provider, grid cell and dates. [Build code](../build_handoff.py) · [Validation and merge](../../audit/check_climate.R)
+The production command `python climate/build_handoff.py` builds the intermediate weather table, validates it against the original candidate, and writes the combined Parquet beside the candidate. The Parquet file preserves observation order and stores cross-language provenance in its `era_carob` schema metadata. Parse this JSON for archive pins, all ERA date holds, feature rules and input checksums. The grouped coverage JSON uses zlib compression and base64 encoding in `climate_metadata.coverage_zlib_base64`. Producers also receive the plain coverage CSV. Retain the intermediate Parquet for grid cells, windows and provider versions. [Build code](../build_handoff.py) · [Validation and merge](../../audit/check_climate.R)
 
 For maintainers with the complete handoff already in hand, run this final step from the repository root:
 
 ```sh
 export SF001_INPUTS="${SF001_INPUTS:-downloaded_data/sf001-issue94}"
 Rscript audit/check_climate.R "$SF001_INPUTS/sf001-review.rds" \
-  climate/data/climate.csv climate/feature_windows.csv climate/data/coverage.csv \
-  "$SF001_INPUTS/era-carob-climate.rds"
+  climate/data/climate.parquet climate/feature_windows.csv climate/data/coverage.csv \
+  "$SF001_INPUTS/era-carob-climate.parquet"
 ```
 
-## Producer reference: the 13 columns of the intermediate climate.csv
+## Producer reference: the 13 columns of the intermediate climate.parquet
 
 | Column | Type | Meaning and use |
 |---|---|---|
@@ -147,3 +139,10 @@ Rscript audit/check_climate.R "$SF001_INPUTS/sf001-review.rds" \
 | `grid_id` | Text | Cell label calculated by the builder from the point and provider’s grid spacing (0.05° for CHIRPS, 0.1° for ERA5-Land). Several sites may share a cell. |
 | `provider_version` | Text | Identifies the climate product, Earth Engine source and toolkit version used for this feature. ERA5-Land is the weather product even when the observation source is Carob. |
 | `site_season_id` | Text | Run-local group identifier, e.g. `ss00001`. Links to `site_seasons.csv` for crop, dates and irrigation context. |
+
+
+## Crop model inputs and citation
+
+The appended features describe rainfall, temperature and calendar windows. The agronomic table includes source-reported soil data with uneven coverage. A checked raw toolkit record contains texture and bulk density, plus water-balance estimates derived with pedotransfer functions and crop defaults. The toolkit configuration uses ISRIC SoilGrids for coarse fragments and OpenLandMap for sand, clay and bulk density. It also uses HWSD for rooting-depth context. The merged observation table has 107,186 rows with source-reported clay, 104,551 with pH, 71,166 with organic carbon and 9,908 with bulk density. These fields do not provide a validated soil profile by depth. Daily solar radiation is missing from the daily weather product. DSSAT requires daily radiation alongside rainfall and minimum and maximum temperature. Wind and humidity matter for some evapotranspiration methods. Check layer depths, hydraulic properties, cultivar and management before using a trial in a simulation. [DSSAT minimum inputs](https://dssat.net/data/minimum-data/) · [ISRIC SoilGrids](https://isric.org/explore/soilgrids)
+
+Record the combined dataset version and its own DOI when assigned by the data publisher. Cite the versioned Zenodo software DOI as a related identifier, the GitHub commit for source inspection, and the original ERA, Carob and weather source identifiers for provenance.
