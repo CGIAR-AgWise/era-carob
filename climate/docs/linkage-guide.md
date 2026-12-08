@@ -8,9 +8,25 @@
 2. Download **`era-carob-climate.rds`** from that release or data record. Record the dataset version and link. For daily weather, download **`era-carob-daily.sqlite`** from the same version.
 3. Save the RDS in your R project folder. Run `getwd()` in R to see which folder the example below reads from. If you saved the file elsewhere, use its full path in `readRDS()`.
 
-**Availability checked 8 December 2026:** the repository has no published release and the project has not announced a download for the full combined dataset. For a first look today, [explore the combined dataset in R Colab](https://colab.research.google.com/github/peetmate/era-carob/blob/ffbbb624ffee97a6abc4a75ab365a6a19554e0c4/climate/colab/join_observation_climate.ipynb) with four illustrative observations.
+**Availability checked 8 December 2026:** the repository has no published release and the project has not announced a download for the full combined dataset. For a first look today, [explore the combined dataset in R Colab](https://colab.research.google.com/github/peetmate/era-carob/blob/fecd74b855d1a55fbc7bcf9ba80ec3e17aaea9de/climate/colab/join_observation_climate.ipynb) with four illustrative observations.
 
-## Open the downloaded file in R
+## Download the dataset from R
+
+Use the following from any R project. The helper checks stable releases in the official CGIAR-AgWise repository and finds the newest one with the combined RDS attached. If the project distributes the dataset through an external record instead, follow the link in the release notes. While no asset is published, the helper stops with an availability message.
+
+```r
+# First use only
+install.packages(c("jsonlite", "digest"))
+
+source("https://raw.githubusercontent.com/peetmate/era-carob/3171fb310c3cff14b6819fcf905b4fe6220245b4/script/download_dataset.R")
+data_release <- download_era_carob()
+observations <- as.data.frame(readRDS(data_release$files[["era-carob-climate.rds"]]))
+data_release$tag  # record this with your analysis
+```
+
+Set `daily = TRUE` to download the matching daily SQLite file as well. To repeat an analysis, pass the previously recorded tag as `tag = "your-recorded-tag"`. Files are saved under `era-carob-data/` in a release-specific folder. Downloads are checked against the asset size and the SHA-256 checksum when GitHub supplies one.
+
+## Open a file downloaded manually
 
 Each row contains the original agronomic fields and eleven weather columns. For example, `season_precip_total` gives rainfall in millimetres during the crop season. Missing weather is `NA`; recorded zero rainfall stays zero.
 
@@ -19,7 +35,7 @@ observations <- as.data.frame(readRDS("era-carob-climate.rds"))
 head(observations[c("source", "source_row", "crop", "yield", "season_precip_total", "season_tmax_mean")])
 ```
 
-[Explore the combined dataset in R Colab](https://colab.research.google.com/github/peetmate/era-carob/blob/ffbbb624ffee97a6abc4a75ab365a6a19554e0c4/climate/colab/join_observation_climate.ipynb) · [See how the project extracts weather in Python Colab](https://colab.research.google.com/github/peetmate/era-carob/blob/08f84904563a792e10df8dae3de3138e46ab2ea6/climate/colab/extract_site_season.ipynb)
+[Explore the combined dataset in R Colab](https://colab.research.google.com/github/peetmate/era-carob/blob/fecd74b855d1a55fbc7bcf9ba80ec3e17aaea9de/climate/colab/join_observation_climate.ipynb) · [See how the project extracts weather in Python Colab](https://colab.research.google.com/github/peetmate/era-carob/blob/08f84904563a792e10df8dae3de3138e46ab2ea6/climate/colab/extract_site_season.ipynb)
 
 ## Look up daily rain and temperature
 
