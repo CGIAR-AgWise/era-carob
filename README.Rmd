@@ -24,6 +24,7 @@ ERA × Carob brings [Evidence for Resilient Agriculture](https://github.com/ERAg
 | What you want to do | Where to start |
 |---|---|
 | Use the merged data | [Open the dataset guide (HTML)](https://htmlpreview.github.io/?https://github.com/peetmate/era-carob/blob/d84f3e17d9d1f1f8bd5dc36b14c43355fc1c3222/climate/docs/linkage-guide.html) for the file layout, interpretation and limitations. [Explore one table in R Colab](https://colab.research.google.com/github/peetmate/era-carob/blob/fecd74b855d1a55fbc7bcf9ba80ec3e17aaea9de/climate/colab/join_observation_climate.ipynb). |
+| See the climate results | [Climate linkage report](https://cgiar-agwise.github.io/era-carob/climate/docs/climate_report.html): how climate was attached, the eleven weather values, papers and observations covered, and yields in dry, wet and hot seasons compared with normal seasons. |
 | Look up a field | [Schema and dictionaries](docs/SF-003.md) covers the original fields, weather definitions, units and source mappings. |
 | Reproduce the build | From the repository root, `make candidate` verifies the pinned archives and builds the observations. With the matching extraction, `make dataset CLIMATE_HANDOFF=/path/to/climate.csv` validates the weather and writes the combined RDS beside the candidate. [Dependencies and inputs](#build-and-inspect-the-candidate) · [Climate producer workflow](climate/README.md). |
 
