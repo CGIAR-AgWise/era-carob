@@ -2,7 +2,7 @@
 
 Open the prepared `era-carob-climate.parquet` with `arrow::read_parquet()`. Each original observation has eleven weather columns for its site and season. Missing estimates are `NA`. The [dataset guide](docs/linkage-guide.md) explains the variables, units, coverage and limitations. The SFP Data Hub will host the data. Zenodo will archive the software.
 
-[Repository overview](../README.md#start-here) · [Schema and dictionaries](../docs/SF-003.md) · [R reader example](colab/join_observation_climate.ipynb)
+[Climate linkage report](https://cgiar-agwise.github.io/era-carob/climate/docs/climate_report.html) · [Repository overview](../README.md#start-here) · [Schema and dictionaries](../docs/SF-003.md) · [R reader example](colab/join_observation_climate.ipynb)
 
 ## Producer workflow
 
