@@ -1,17 +1,25 @@
 # The ERA–Carob dataset with seasonal weather
 
-[Repository overview](../../README.md#start-here) · [Agronomic schema and field dictionary](../../docs/SF-003.md) · [Producer workflow](../README.md)
+[Repository overview](https://github.com/CGIAR-AgWise/era-carob) · [Agronomic schema and field dictionary](../../docs/SF-003.md) · [Producer workflow](../README.md)
 
-Open **`era-carob-climate.rds`** to read the merged observations with their weather. Each row retains the original agronomic fields and has eleven additional numeric columns. For example, `season_precip_total` is rainfall in millimetres over the crop season, alongside `crop`, `yield` and the observation’s source. Missing weather is `NA`. A recorded zero remains zero.
+## Find the latest ERA–Carob dataset
 
-**Availability.** The project build produces this file from the corrected candidate and matching climate extraction. A complete observation-level file is awaiting the full extraction handoff and approved distribution. The example in Colab runs immediately with four illustrative rows.
+1. Open the [official ERA–Carob releases](https://github.com/CGIAR-AgWise/era-carob/releases). Look for the newest **dataset** release that lists `era-carob-climate.rds` under **Assets** or links to a data record containing it. GitHub’s **Source code** ZIP contains the project code.
+2. Download **`era-carob-climate.rds`** from that release or data record. Record the dataset version and link. For daily weather, download **`era-carob-daily.sqlite`** from the same version.
+3. Save the RDS in your R project folder. Run `getwd()` in R to see which folder the example below reads from. If you saved the file elsewhere, use its full path in `readRDS()`.
+
+**Availability checked 8 December 2026:** the repository has no published release and the project has not announced a download for the full combined dataset. For a first look today, [explore the combined dataset in R Colab](https://colab.research.google.com/github/peetmate/era-carob/blob/ffbbb624ffee97a6abc4a75ab365a6a19554e0c4/climate/colab/join_observation_climate.ipynb) with four illustrative observations.
+
+## Open the downloaded file in R
+
+Each row contains the original agronomic fields and eleven weather columns. For example, `season_precip_total` gives rainfall in millimetres during the crop season. Missing weather is `NA`; recorded zero rainfall stays zero.
 
 ```r
 observations <- as.data.frame(readRDS("era-carob-climate.rds"))
 head(observations[c("source", "source_row", "crop", "yield", "season_precip_total", "season_tmax_mean")])
 ```
 
-[Explore the combined dataset in R Colab](https://colab.research.google.com/github/peetmate/era-carob/blob/08068d6b88a41aefaa63b7beaa68e07eb7a44025/climate/colab/join_observation_climate.ipynb) · [See how the project extracts weather in Python Colab](https://colab.research.google.com/github/peetmate/era-carob/blob/08f84904563a792e10df8dae3de3138e46ab2ea6/climate/colab/extract_site_season.ipynb)
+[Explore the combined dataset in R Colab](https://colab.research.google.com/github/peetmate/era-carob/blob/ffbbb624ffee97a6abc4a75ab365a6a19554e0c4/climate/colab/join_observation_climate.ipynb) · [See how the project extracts weather in Python Colab](https://colab.research.google.com/github/peetmate/era-carob/blob/08f84904563a792e10df8dae3de3138e46ab2ea6/climate/colab/extract_site_season.ipynb)
 
 ## Look up daily rain and temperature
 
