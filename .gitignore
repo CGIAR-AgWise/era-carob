@@ -30,3 +30,6 @@ downloaded_data/
 
 # Climate toolkit fetch cache (large, regenerable)
 outputs/cache/
+
+# Claude Code worktrees (local only)
+.claude/worktrees/
