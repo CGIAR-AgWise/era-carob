@@ -108,6 +108,11 @@ def main():
             "variable", "units", "value", "grid_id", "provider_version", "site_season_id"]
     for field in ("planting_date", "window_start", "window_end"):
         out[field] = pd.to_datetime(out[field], format="%Y-%m-%d").dt.date
+    # Match the legacy converter’s physical schema, including an integer observation key.
+    row_keys = out["source_row"].astype("int32")
+    if not row_keys.eq(out["source_row"]).all():
+        raise ValueError("source_row must fit a signed 32-bit integer")
+    out["source_row"] = row_keys
     out[cols].to_parquet("climate/data/climate.parquet", index=False, compression="zstd",
                          compression_level=9, row_group_size=65536)
     pd.DataFrame(meta).to_csv("climate/data/climate_runs.csv", index=False)
