@@ -51,12 +51,15 @@ def sample_month(month, windows, folder):
                                for i, (lat, lon) in enumerate(points)])
     end = month + timedelta(days=calendar.monthrange(month.year, month.month)[1])
     weather = {}
-    for asset, bands, scale in [(RAIN, ["precipitation"], 5566),
-                                (TEMP, ["temperature_2m_min", "temperature_2m_max"], 11132)]:
+    for asset, bands in [(RAIN, ["precipitation"]),
+                         (TEMP, ["temperature_2m_min", "temperature_2m_max"])]:
         collection = ee.ImageCollection(asset).filterDate(month.isoformat(), end.isoformat()).select(bands)
         image = collection.toBands()
-        # Same monthly, multisite reducer used for the project baseline.
-        result = image.reduceRegions(collection=fc, reducer=ee.Reducer.first(), scale=scale).getInfo()
+        # Keep the native affine grid. Rounded metre scales can move boundary sites to adjacent cells.
+        result = image.reduceRegions(collection=fc, reducer=ee.Reducer.first(), crs=collection.first().select(0).projection()).getInfo()
+        returned_sites = [feature["properties"]["site"] for feature in result["features"]]
+        if sorted(returned_sites) != list(range(len(points))):
+            raise ValueError(f"Incomplete site response for {asset} in {month}")
         for feature in result["features"]:
             props = feature["properties"]
             site = props["site"]
@@ -95,12 +98,12 @@ def main():
     product_hash = hashlib.sha256(dataset.read_bytes()).hexdigest()
     months = month_windows(dataset)
     ee.Initialize(project=args.project)
-    folder = dataset.parent / ".daily-cache" / product_hash
+    folder = dataset.parent / ".daily-cache" / "native-grid-v1" / product_hash
     folder.mkdir(parents=True, exist_ok=True)
     ordered_months = sorted(months)
     output = dataset.with_name("era-carob-daily.parquet")
-    schema = SCHEMA.with_metadata({b"dataset_sha256": product_hash.encode(), b"rain_provider": RAIN.encode(),
-                                   b"temperature_provider": TEMP.encode(), b"units": b"rain_mm:mm/day; tmin_c,tmax_c:degC"})
+    schema = SCHEMA.with_metadata({b"dataset_sha256": product_hash.encode(), b"provider_rain": RAIN.encode(),
+                                   b"provider_temperature": TEMP.encode(), b"sampling": b"native provider grid at trial coordinates", b"units": b"rain_mm:mm/day; tmin_c,tmax_c:degC"})
     with tempfile.TemporaryDirectory(dir=dataset.parent) as temp:
         final = Path(temp) / output.name
         with ThreadPoolExecutor(args.workers) as pool, pq.ParquetWriter(final, schema, compression="zstd") as writer:
