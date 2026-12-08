@@ -37,7 +37,7 @@ Rscript audit/meta_example.R
 Rscript -e 'rmarkdown::render("README.Rmd"); rmarkdown::render("README.Rmd",output_format="html_document")'
 ```
 
-Install R packages dplyr, tidyr, jsonlite, stringr, data.table, digest, knitr, rmarkdown and openxlsx. [Tested environment](session.txt). The historical replay pins LC_COLLATE=C and two carobiner helpers by Git commit. It reuses the original transform without its mutable download preamble; it does not use the older March RData in ERA_data. Allow several GB of RAM. The historical output RDS and corrected sf001-review.rds stay in the cache. [Archive URLs and SHA-256](inputs.json) fail closed on replacement. The original May 2025 ERA tarball matches historical Git blob 52076f1b8e78268a4d4e42235ec5339508c398eb. The Carob archive is the exact checksum-pinned agronomy CC collection. Its ZIP member timestamps read 3 June 2026 when inspected on 20 November 2026; these are archive metadata, not a verified publication date. Do not substitute a similarly named monthly or latest collection. Preserve the pinned bytes internally if URLs change.
+Install R packages arrow, dplyr, tidyr, jsonlite, stringr, data.table, digest, knitr, rmarkdown and openxlsx. [Tested environment](session.txt). The historical replay pins LC_COLLATE=C and two carobiner helpers by Git commit. It reuses the original transform without its mutable download preamble; it does not use the older March RData in ERA_data. Allow several GB of RAM. The historical output RDS and corrected sf001-review.rds stay in the cache. [Archive URLs and SHA-256](inputs.json) fail closed on replacement. The original May 2025 ERA tarball matches historical Git blob 52076f1b8e78268a4d4e42235ec5339508c398eb. The Carob archive is the exact checksum-pinned agronomy CC collection. Its ZIP member timestamps read 3 June 2026 when inspected on 20 November 2026; these are archive metadata, not a verified publication date. Do not substitute a similarly named monthly or latest collection. Preserve the pinned bytes internally if URLs change.
 
 ## Validation and limitations
 
@@ -52,7 +52,7 @@ Install R packages dplyr, tidyr, jsonlite, stringr, data.table, digest, knitr, r
 1. Namita Joshi: supply revision or artifact for climate integration and updated schema, provider/version/variables/units, grid/CRS, spatial method, season window and sample keyed extracts. Confirm date origin against source records. No parallel climate extraction has been started.
 2. Namita and Cedric Ngakou: validate counts by source, year, crop and country; one climate feature vector per eligible source key; no fan-out, missing coverage explained, sample points/dates/values independently checked against source grids. Review compound mappings and model-specific inclusion/exclusion rules. Model owner must name response, predictors, sampling unit and minimum coverage before sign-off.
 3. Maintainers and data owners: approve authors, affiliation, contributors, software license and intended deposit. The upstream repository has no detected top-level software license. Do not assign a blanket license. Preserve each Carob dataset's URI, data_citation and license in pinned metadata, and confirm ERA terms. Source metadata includes noncommercial, share-alike and no-derivatives records, including CC-BY-NC-ND-4.0. Code, validation outputs and observations require separate rights decisions. Do not upload the merged table or source archives under an inferred license.
-4. After approval of the exact release content, merge reviewed changes, run regression checks on the selected commit, tag v0.1 there and publish one GitHub release with checksums and metadata. Verify the peeled tag SHA against the release commit. Prepare one TIP submission for a shared CGSpace record that describes the schema documentation and links the pipeline/validation evidence. Obtain approval before entry or submission; verify the published handle separately and use it in both deliverables' reporting entries with distinct claims. Zenodo archiving is optional and does not require separate deposits for SF-001/SF-003. If a deposit is later approved, verify its files, checksums and published DOI; drafts and reserved DOIs are not public-release evidence. Pete owns reporting.
+4. After approval of the exact release content, merge reviewed changes, run regression checks on the selected commit, tag v0.1 there and publish one GitHub release with checksums and metadata. Verify the peeled tag SHA against the release commit. Prepare one TIP submission for a shared CGSpace record that describes the schema documentation and links the pipeline/validation evidence. Obtain approval before entry or submission; verify the published handle separately and use it in both deliverables' reporting entries with distinct claims. Archive the reviewed software on Zenodo. On publication, verify its files, checksums and published DOI; drafts and reserved DOIs are not public-release evidence. Pete owns reporting.
 
 Citation pending approval: Cedric Ngakou and Namita Joshi, *ERA × Carob data-to-model pipeline (SF-001)*, CGIAR Sustainable Farming Science Program (IITA and Alliance of Bioversity International and CIAT), repository and exact reviewed commit. No publication date or DOI assigned. See [software CITATION.cff](https://github.com/CGIAR-AgWise/era-carob/blob/main/CITATION.cff).
 
@@ -70,7 +70,7 @@ archive membership, and prints the commit and SHA-256. Keep those outputs with
 both review artifacts. [Software allowlist](package-files.txt) and
 [documentation allowlist](schema-package-files.txt) are explicit. Shared evidence
 supports two different claims; it is not two datasets. Source archives and the
-combined RDS stay in the local cache. The experimental `audit/era_compile.R`
+combined Parquet stay in the local cache. The experimental `audit/era_compile.R`
 helper is excluded and is not called by the review pipeline.
 
 ## Publication identifiers and route
@@ -93,13 +93,7 @@ identifying the relevant files/sections and their different claims. This is one
 innovation and its documentation knowledge product, **not two knowledge products**.
 SF-007 remains an SF-001 component, not an additional innovation count.
 
-Separate Zenodo deposits or DOIs are **not required by this plan**. An optional
-archive may be considered later if preservation or citation needs justify it;
-it is not a prerequisite introduced by these two reporting IDs. The review
-manifests remain useful for choosing files and checking scope; they do not
-imply two Zenodo or CGSpace records. Track later software/schema changes in
-Git and coordinate updates to the same CGSpace record with the library,
-retaining version history.
+Archive one reviewed software version on Zenodo. Distribute the combined observations, production weather handoff and daily weather through one versioned SFP Data Hub dataset record. Record the software DOI among related identifiers. Request a distinct dataset DOI through the data publisher and retain the original source DOIs, URLs and checksums.
 
 | Identifier/state | What it establishes |
 |---|---|
@@ -114,11 +108,7 @@ retaining version history.
 Zenodo's GitHub integration archives repository releases. A curated allowlist
 attachment does **not** prove that the integration will archive only that
 attachment. This repository also tracks source data outside our allowlists.
-If Zenodo archiving is later requested, approve the selected files and route
-first; verify every byte of any automatic repository archive. Neither a manual
-deposit nor automatic archiving is part of the current publication requirement.
-Do not enable automatic archiving as part of this review. Root `CITATION.cff`
-describes software only; do not replace it with the documentation citation.
+Use the approved software file list for a curated software deposit. Verify archive members, checksums, licences, credits and the published software DOI. Record the exact Git commit.
 
 Current official sources checked 20 November 2026:
 
@@ -185,4 +175,4 @@ Namita and the model user supply a feature-window CSV with one row per specified
 | start_anchor, end_anchor | Each independently takes `planting` or `harvest` |
 | start_days, end_days | Signed integer offsets in calendar days from the corresponding observed date, inclusive |
 
-Run `Rscript audit/check_climate.R candidate.rds climate.csv feature_windows.csv coverage.csv`. Each climate record gives source and source_row, original point coordinates, planting date, start and end dates, variable, units, value, grid ID and provider version. The checker derives the expected dates from the source row and the feature definition. A one-year shift fails even when both submitted dates are internally consistent. Coverage counts include zero matches for a specified feature absent from the handoff. Each denominator includes all retained rows in its source, country, crop and year group. A separate comparison against the provider grid is needed to verify the extracted values. The synthetic example in `audit/test_climate.R` demonstrates the interface. The [feature contract](../climate/feature_windows.csv) defines the eleven production windows. The root `make dataset` target supplies the optional fifth checker argument and writes the validated combined dataset. Full production weather inputs and distribution remain pending.
+Run `Rscript audit/check_climate.R candidate.rds climate.parquet feature_windows.csv coverage.csv`. Each climate record gives source and source_row, original point coordinates, planting date, start and end dates, variable, units, value, grid ID and provider version. The checker derives the expected dates from the source row and the feature definition. A one-year shift fails even when both submitted dates are internally consistent. Coverage counts include zero matches for a specified feature absent from the handoff. Each denominator includes all retained rows in its source, country, crop and year group. A separate comparison against the provider grid is needed to verify the extracted values. The synthetic example in `audit/test_climate.R` demonstrates the interface. The [feature contract](../climate/feature_windows.csv) defines the eleven production windows. The root `make dataset` target supplies the optional fifth checker argument and writes the validated combined dataset. The production handoff was recovered from SFP OneDrive. The SFP Data Hub is the planned data host. Cite the Zenodo software version separately from the combined dataset and its source records.

@@ -1,7 +1,7 @@
 # Exercise the handoff CLI with synthetic feature definitions.
 library(data.table)
 dir <- tempfile(); dir.create(dir)
-paths <- file.path(dir,c("candidate.rds","climate.csv","rules.csv","coverage.csv"))
+paths <- file.path(dir,c("candidate.rds","climate.parquet","rules.csv","coverage.csv"))
 m <- data.table(source="carob",source_row=1:2,latitude=1,longitude=2,country="Kenya",crop="maize",
                 planting_date="2020-03-01",harvest_date="2020-06-10")
 saveRDS(m,paths[1])
@@ -11,7 +11,7 @@ rules <- data.table(variable=c("rain","temperature"),units=c("mm","degC"),provid
                     start_anchor="planting",start_days=-7L,end_anchor="harvest",end_days=0L)
 fwrite(rules,paths[3])
 check <- function(rows) {
-  fwrite(rows,paths[2])
+  arrow::write_parquet(rows,paths[2],compression="zstd")
   system2("Rscript",c("audit/check_climate.R",shQuote(paths)),stdout=FALSE,stderr=FALSE)
 }
 stopifnot(check(v)==0L)

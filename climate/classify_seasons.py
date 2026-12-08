@@ -8,7 +8,7 @@ trial season, with the toolkit's own definitions (calculate_hazards/hazards.py):
   rain    total rainfall (mm)
   spell   longest run of days < 1 mm, counted only if >= 7 days, else 0
   heat    days with Tmax >= 35 C
-The trial season's toolkit values (climate.csv) are then ranked against those
+The trial season's toolkit values (climate.parquet) are then ranked against those
 29-30 years:
   dry  rainfall below the site's 20th percentile, or longest dry spell above
        its 80th percentile
@@ -32,7 +32,7 @@ LOW, HIGH = 0.2, 0.8
 MIN_SPELL = 7
 
 ss = pd.read_csv(D / "site_seasons.csv", dtype={"planting_date": str, "harvest_date": str})
-clim = pd.read_csv(D / "climate.csv", usecols=["site_season_id", "variable", "value"])
+clim = pd.read_parquet(D / "climate.parquet", columns=["site_season_id", "variable", "value"])
 trial = (clim[clim.variable.isin(["season_precip_total", "season_max_dry_spell", "season_heat_days_NTx35"])]
          .drop_duplicates(["site_season_id", "variable"])
          .pivot(index="site_season_id", columns="variable", values="value"))

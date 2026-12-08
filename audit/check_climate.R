@@ -2,11 +2,17 @@
 # Rscript audit/check_climate.R sf001-review.rds climate.csv feature_windows.csv coverage.csv
 args <- commandArgs(TRUE)
 if (!(length(args) %in% 4:5))
-  stop("Usage: Rscript audit/check_climate.R candidate.rds climate.csv feature_windows.csv coverage.csv [enriched.rds]")
+  stop("Usage: Rscript audit/check_climate.R candidate.rds climate.parquet feature_windows.csv coverage.csv [enriched.parquet]")
 if (anyDuplicated(normalizePath(args, mustWork=FALSE))) stop("Use distinct input and output paths")
 candidate <- readRDS(args[1])
 m <- data.table::as.data.table(candidate)
-v <- data.table::fread(args[2],colClasses=c(planting_date="character",window_start="character",window_end="character"))
+if (endsWith(args[2], ".parquet")) {
+  v <- data.table::as.data.table(arrow::read_parquet(args[2]))
+  for (field in c("planting_date", "window_start", "window_end"))
+    data.table::set(v, j=field, value=as.character(v[[field]]))
+} else {
+  v <- data.table::fread(args[2],colClasses=c(planting_date="character",window_start="character",window_end="character"))
+}
 keys <- c("source","source_row")
 required <- c(keys,"latitude","longitude","planting_date","window_start","window_end","variable","units","value","grid_id","provider_version")
 stopifnot(nrow(v)>0,all(required %in% names(v)),all(complete.cases(v[,..required])),
@@ -84,7 +90,24 @@ if (length(args) == 5L) {
     input_sha256=setNames(vapply(args[1:3], digest::digest, character(1),
                                  algo="sha256", file=TRUE), c("candidate", "weather", "rules"))))
   staged <- tempfile(tmpdir=dirname(args[5]))
-  saveRDS(m, staged)
+  if (endsWith(args[5], ".parquet")) {
+    # Store language-independent provenance, including every held field and coverage row.
+    meta <- attr(m, "climate_metadata")
+    meta$input_sha256 <- as.list(meta$input_sha256)
+    provenance <- list(input_archives=current, era_date_holds=attr(m, "era_date_holds"),
+                       climate_metadata=meta)
+    # Compress the bulky grouped coverage ledger separately to keep remote footer reads small.
+    coverage_json <- jsonlite::toJSON(meta$coverage, dataframe="rows", na="null", digits=NA)
+    provenance$climate_metadata$coverage <- NULL
+    provenance$climate_metadata$coverage_zlib_base64 <- jsonlite::base64_enc(
+      memCompress(charToRaw(as.character(coverage_json)), type="gzip"))
+    json <- jsonlite::toJSON(provenance, dataframe="rows", auto_unbox=TRUE, na="null", digits=NA)
+    tab <- arrow::Table$create(as.data.frame(lapply(m, identity), check.names=FALSE))
+    tab <- tab$ReplaceSchemaMetadata(list(era_carob=as.character(json)))
+    arrow::write_parquet(tab, staged, compression="zstd", compression_level=9L, chunk_size=65536L)
+  } else if (endsWith(args[5], ".rds")) {
+    saveRDS(m, staged)
+  } else stop("Expected a .parquet or .rds output")
   if (!file.rename(staged, args[5])) {
     unlink(staged)
     stop("Could not install the enriched dataset at ", args[5])
