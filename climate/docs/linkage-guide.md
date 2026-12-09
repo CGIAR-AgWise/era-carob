@@ -30,7 +30,7 @@ observations <- as.data.frame(arrow::read_parquet("era-carob-climate.parquet"))
 head(observations[c("source", "source_row", "crop", "yield", "season_precip_total", "season_tmax_mean")])
 ```
 
-[Explore the combined dataset in R Colab](https://colab.research.google.com/github/peetmate/era-carob/blob/525aa2ffca0bd802331365308d82c9733a123062/climate/colab/join_observation_climate.ipynb) · [See how the project extracts weather in Python Colab](https://colab.research.google.com/github/peetmate/era-carob/blob/525aa2ffca0bd802331365308d82c9733a123062/climate/colab/extract_site_season.ipynb)
+[Explore the combined dataset in R Colab](https://colab.research.google.com/github/CGIAR-AgWise/era-carob/blob/main/climate/colab/join_observation_climate.ipynb) · [See how the project extracts weather in Python Colab](https://colab.research.google.com/github/CGIAR-AgWise/era-carob/blob/main/climate/colab/extract_site_season.ipynb)
 
 ## Look up daily rain and temperature
 
@@ -133,7 +133,7 @@ Rscript audit/check_climate.R "$SF001_INPUTS/sf001-review.rds" \
 | `planting_date` | Date | Accepted planting day for this observation, written as YYYY-MM-DD. Anchors both climate windows. |
 | `window_start` | Date | First day included in this feature, written as YYYY-MM-DD. |
 | `window_end` | Date | Last day included in this feature, written as YYYY-MM-DD. |
-| `variable` | Text | Feature name from the table below. Identifies which summary the row contains. |
+| `variable` | Text | Feature name from the 11-variable dictionary above. Identifies which summary the row contains. |
 | `units` | Text | Unit for this value, stored as `mm`, `days` or `degC`. |
 | `value` | Number | Numeric summary for this observation, variable and window. Counts are whole days even when stored as decimals. |
 | `grid_id` | Text | Cell label calculated by the builder from the point and provider’s grid spacing (0.05° for CHIRPS, 0.1° for ERA5-Land). Several sites may share a cell. |
@@ -145,4 +145,4 @@ Rscript audit/check_climate.R "$SF001_INPUTS/sf001-review.rds" \
 
 The appended features describe rainfall, temperature and calendar windows. The agronomic table includes source-reported soil data with uneven coverage. A checked raw toolkit record contains texture and bulk density, plus water-balance estimates derived with pedotransfer functions and crop defaults. The toolkit configuration uses ISRIC SoilGrids for coarse fragments and OpenLandMap for sand, clay and bulk density. It also uses HWSD for rooting-depth context. The merged observation table has 107,186 rows with source-reported clay, 104,551 with pH, 71,166 with organic carbon and 9,908 with bulk density. These fields do not provide a validated soil profile by depth. Daily solar radiation is missing from the daily weather product. DSSAT requires daily radiation alongside rainfall and minimum and maximum temperature. Wind and humidity matter for some evapotranspiration methods. Check layer depths, hydraulic properties, cultivar and management before using a trial in a simulation. [DSSAT minimum inputs](https://dssat.net/data/minimum-data/) · [ISRIC SoilGrids](https://isric.org/explore/soilgrids)
 
-Record the combined dataset version and its own DOI when assigned by the data publisher. Cite the versioned Zenodo software DOI as a related identifier, the GitHub commit for source inspection, and the original ERA, Carob and weather source identifiers for provenance.
+The proposed Alliance route is to submit the three Parquet files as one versioned dataset through TIP for curation in Harvard Dataverse. The SFP Data Hub can use that dataset DOI and expose the same versioned files. Record both the dataset DOI and its Dataverse version. Cite the versioned Zenodo software DOI as a related identifier, the GitHub commit for source inspection, and the original ERA, Carob and weather source identifiers for provenance.

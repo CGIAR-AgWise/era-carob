@@ -32,7 +32,7 @@ R](climate/docs/linkage-guide.md#download-the-dataset-from-r).
 
 | What you want to do | Where to start |
 |----|----|
-| Use the merged data | [Open the dataset guide (HTML)](https://htmlpreview.github.io/?https://github.com/peetmate/era-carob/blob/7b9a105e46647a8ed71c2e226fddfa1c327d4bc5/climate/docs/linkage-guide.html) for the file layout, interpretation and limitations. [Explore one table in R Colab](https://colab.research.google.com/github/peetmate/era-carob/blob/525aa2ffca0bd802331365308d82c9733a123062/climate/colab/join_observation_climate.ipynb). |
+| Use the merged data | [Open the dataset guide (HTML)](https://cgiar-agwise.github.io/era-carob/climate/docs/linkage-guide.html) for the file layout, interpretation and limitations. [Explore one table in R Colab](https://colab.research.google.com/github/CGIAR-AgWise/era-carob/blob/main/climate/colab/join_observation_climate.ipynb). |
 | See the climate results | [Climate linkage report](https://cgiar-agwise.github.io/era-carob/climate/docs/climate_report.html): how climate was attached, the eleven weather values, papers and observations covered, and yields in dry, wet and hot seasons compared with normal seasons. |
 | Look up a field | [Schema and dictionaries](docs/SF-003.md) covers the original fields, weather definitions, units and source mappings. |
 | Reproduce the build | From the repository root, `make candidate` verifies the pinned archives and builds the observations. With the matching extraction, `make dataset CLIMATE_HANDOFF=/path/to/climate.parquet` validates the weather and writes the combined Parquet beside the candidate. [Dependencies and inputs](#build-and-inspect-the-candidate) · [Climate producer workflow](climate/README.md). |
@@ -286,5 +286,13 @@ source release retains 900 unresolved row/field findings: no inferred
 century, year or missing day, and no automatic filling of held dates.
 Climate handoff checks reject held ERA outcome rows. See [date
 precision, provenance and
-holds](docs/SF-003.md#date-origin-precision-and-source-holds). Climate has been extracted for 9,096 of 9,097 eligible site-seasons (94,844 observations; an observation needs an exact harvest date as well as a planting date), and the handoff passes `audit/check_climate.R`. See the [climate linkage report](https://cgiar-agwise.github.io/era-carob/climate/docs/climate_report.html). The handoff file is held outside the repository pending an approved distribution location, and Cedric's review of the transformation is outstanding. Namita owns climate integration and
-source interpretation; Cedric reviews the transformation.
+holds](docs/SF-003.md#date-origin-precision-and-source-holds). Climate
+has been extracted for 9,096 of 9,097 eligible site-seasons (94,844
+observations; an observation needs an exact harvest date as well as a
+planting date), and the handoff passes `audit/check_climate.R`. See the
+[climate linkage
+report](https://cgiar-agwise.github.io/era-carob/climate/docs/climate_report.html).
+The handoff file is held outside the repository pending an approved
+distribution location, and Cedric’s review of the transformation is
+outstanding. Namita owns climate integration and source interpretation;
+Cedric reviews the transformation.

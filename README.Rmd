@@ -23,7 +23,7 @@ ERA × Carob brings [Evidence for Resilient Agriculture](https://github.com/ERAg
 
 | What you want to do | Where to start |
 |---|---|
-| Use the merged data | [Open the dataset guide (HTML)](https://htmlpreview.github.io/?https://github.com/peetmate/era-carob/blob/7b9a105e46647a8ed71c2e226fddfa1c327d4bc5/climate/docs/linkage-guide.html) for the file layout, interpretation and limitations. [Explore one table in R Colab](https://colab.research.google.com/github/peetmate/era-carob/blob/525aa2ffca0bd802331365308d82c9733a123062/climate/colab/join_observation_climate.ipynb). |
+| Use the merged data | [Open the dataset guide (HTML)](https://cgiar-agwise.github.io/era-carob/climate/docs/linkage-guide.html) for the file layout, interpretation and limitations. [Explore one table in R Colab](https://colab.research.google.com/github/CGIAR-AgWise/era-carob/blob/main/climate/colab/join_observation_climate.ipynb). |
 | See the climate results | [Climate linkage report](https://cgiar-agwise.github.io/era-carob/climate/docs/climate_report.html): how climate was attached, the eleven weather values, papers and observations covered, and yields in dry, wet and hot seasons compared with normal seasons. |
 | Look up a field | [Schema and dictionaries](docs/SF-003.md) covers the original fields, weather definitions, units and source mappings. |
 | Reproduce the build | From the repository root, `make candidate` verifies the pinned archives and builds the observations. With the matching extraction, `make dataset CLIMATE_HANDOFF=/path/to/climate.parquet` validates the weather and writes the combined Parquet beside the candidate. [Dependencies and inputs](#build-and-inspect-the-candidate) · [Climate producer workflow](climate/README.md). |

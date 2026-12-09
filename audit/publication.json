@@ -22,5 +22,6 @@
   "eligibility": "Confirm publication type, documentation coverage and current-cycle reporting eligibility with library/reporting team before submission.",
   "approval": "Exact metadata, creators/order, rights and files require approval before TIP entry or publication.",
   "dataset_host": "SFP Data Hub",
-  "dataset_doi": null
+  "dataset_doi": null,
+  "proposed_dataset_repository": "Alliance collection on Harvard Dataverse via TIP"
 }

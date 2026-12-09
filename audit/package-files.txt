@@ -89,3 +89,8 @@ script/download_dataset.R
 climate/convert_handoff.R
 climate/daily_parquet.py
 climate/test_daily_parquet.py
+audit/test_parquet_output.R
+climate/classify_seasons.py
+climate/run_baseline.py
+climate/hazard_yield.R
+climate/docs/climate_report.Rmd

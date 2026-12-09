@@ -1,5 +1,5 @@
 # Validate a proposed climate handoff against the corrected source keys.
-# Rscript audit/check_climate.R sf001-review.rds climate.csv feature_windows.csv coverage.csv
+# Rscript audit/check_climate.R sf001-review.rds climate.parquet feature_windows.csv coverage.csv
 args <- commandArgs(TRUE)
 if (!(length(args) %in% 4:5))
   stop("Usage: Rscript audit/check_climate.R candidate.rds climate.parquet feature_windows.csv coverage.csv [enriched.parquet]")
