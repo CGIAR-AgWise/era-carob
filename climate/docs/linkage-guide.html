@@ -36,8 +36,8 @@ nav { align-self:start; position:sticky; top:1rem; max-height:calc(100vh - 2rem)
 </style></head>
 <body><div class="layout"><nav class="desktop" aria-label="Guide sections"><strong>On this page</strong><ul><li><a href="#find-the-latest-eracarob-dataset">Find the latest ERA–Carob dataset</a></li>
 <li><a href="#download-the-dataset-from-r">Download the dataset from R</a></li>
-<li><a href="#open-a-file-downloaded-manually">Open a file downloaded manually</a></li>
 <li><a href="#look-up-daily-rain-and-temperature">Look up daily rain and temperature</a></li>
+<li><a href="#calculate-a-site-climate-baseline">Calculate a site climate baseline</a></li>
 <li><a href="#from-a-published-trial-to-a-climate-exposure">From a published trial to a climate exposure</a></li>
 <li><a href="#how-a-season-gets-its-weather">How a season gets its weather</a></li>
 <li><a href="#strengths-biases-and-appropriate-uses">Strengths, biases and appropriate uses</a></li>
@@ -47,8 +47,8 @@ nav { align-self:start; position:sticky; top:1rem; max-height:calc(100vh - 2rem)
 <li><a href="#crop-model-inputs-and-citation">Crop model inputs and citation</a></li></ul></nav>
 <nav class="mobile" aria-label="Guide sections"><details><summary>On this page</summary><ul><li><a href="#find-the-latest-eracarob-dataset">Find the latest ERA–Carob dataset</a></li>
 <li><a href="#download-the-dataset-from-r">Download the dataset from R</a></li>
-<li><a href="#open-a-file-downloaded-manually">Open a file downloaded manually</a></li>
 <li><a href="#look-up-daily-rain-and-temperature">Look up daily rain and temperature</a></li>
+<li><a href="#calculate-a-site-climate-baseline">Calculate a site climate baseline</a></li>
 <li><a href="#from-a-published-trial-to-a-climate-exposure">From a published trial to a climate exposure</a></li>
 <li><a href="#how-a-season-gets-its-weather">How a season gets its weather</a></li>
 <li><a href="#strengths-biases-and-appropriate-uses">Strengths, biases and appropriate uses</a></li>
@@ -65,33 +65,60 @@ nav { align-self:start; position:sticky; top:1rem; max-height:calc(100vh - 2rem)
 <p><a href="https://github.com/CGIAR-AgWise/era-carob">Repository overview</a> · <a href="https://github.com/CGIAR-AgWise/era-carob/blob/main/docs/SF-003.md">Agronomic schema and field dictionary</a> · <a href="https://github.com/CGIAR-AgWise/era-carob/blob/main/climate/README.md">Producer workflow</a></p>
 <section id="find-the-latest-eracarob-dataset" class="level2">
 <h2>Find the latest ERA–Carob dataset</h2>
-<p>Open the <a href="https://cgiar-sustainable-farming.github.io/">SFP Data Hub</a> and look for <strong>ERA–Carob agronomy and seasonal weather</strong>. Choose a published dataset version and copy its Parquet distribution URL and SHA-256. The Hub record and download URLs are pending. Until publication, the R Colab opens a four-observation example. For daily data, use the daily file from the same record.</p>
+<p>Start with the <a href="https://huggingface.co/datasets/CGIAR-SFP/era-carob">public ERA–Carob dataset on Hugging Face</a>. Download <strong>era-carob-climate.parquet</strong> for 357,270 agronomic observations with seasonal weather already attached where available. No account or manual join is required. The examples use the <strong>11 December 2026</strong> snapshot. The dataset card lists current files, source licences and citations.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th style="text-align: right;">Download</th>
+<th>Choose it for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://huggingface.co/datasets/CGIAR-SFP/era-carob/resolve/131821c7db9f474a36194bb24a6392670be2ecbf/era-carob-climate.parquet">era-carob-climate.parquet</a></td>
+<td style="text-align: right;">9.72 MB</td>
+<td>Outcomes, management and eleven linked weather variables</td>
+</tr>
+<tr>
+<td><a href="https://huggingface.co/datasets/CGIAR-SFP/era-carob/resolve/131821c7db9f474a36194bb24a6392670be2ecbf/era-carob-daily.parquet">era-carob-daily.parquet</a></td>
+<td style="text-align: right;">7.21 MB</td>
+<td>Daily weather in trial and preplanting windows at 2,097 coordinates</td>
+</tr>
+<tr>
+<td><a href="https://huggingface.co/datasets/CGIAR-SFP/era-carob/resolve/131821c7db9f474a36194bb24a6392670be2ecbf/era-carob-history.parquet">era-carob-history.parquet</a></td>
+<td style="text-align: right;">842.73 MB</td>
+<td>Daily history at 7,501 coordinates for site-specific baselines</td>
+</tr>
+<tr>
+<td><a href="https://huggingface.co/datasets/CGIAR-SFP/era-carob/resolve/131821c7db9f474a36194bb24a6392670be2ecbf/climate.parquet">climate.parquet</a></td>
+<td style="text-align: right;">1.76 MB</td>
+<td>Reproduce the linkage and inspect feature windows, grids and providers</td>
+</tr>
+</tbody>
+</table>
+<p>All four downloads are pinned to the same revision. <a href="https://huggingface.co/datasets/CGIAR-SFP/era-carob/resolve/131821c7db9f474a36194bb24a6392670be2ecbf/SHA256SUMS">SHA-256 manifest</a>.</p>
 </section>
 <section id="download-the-dataset-from-r" class="level2">
 <h2>Download the dataset from R</h2>
-<p>Set <code>ERA_CAROB_DATA_URL</code> and <code>ERA_CAROB_DATA_SHA256</code> to the values from the same Hub record. The helper verifies the download.</p>
+<p>From the repository root, run the following in R. The helper caches each file and checks its SHA-256 before returning the path.</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Install once</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="fu">c</span>(<span class="st">&quot;arrow&quot;</span>, <span class="st">&quot;digest&quot;</span>))</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="fu">c</span>(<span class="st">&quot;arrow&quot;</span>, <span class="st">&quot;digest&quot;</span>, <span class="st">&quot;dplyr&quot;</span>), <span class="at">repos =</span> <span class="st">&quot;https://cloud.r-project.org&quot;</span>)</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co"># From the repository checkout</span></span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">&quot;script/download_dataset.R&quot;</span>)</span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>dataset_path <span class="ot">&lt;-</span> <span class="fu">download_era_carob</span>(<span class="fu">Sys.getenv</span>(<span class="st">&quot;ERA_CAROB_DATA_URL&quot;</span>),</span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>                                   <span class="fu">Sys.getenv</span>(<span class="st">&quot;ERA_CAROB_DATA_SHA256&quot;</span>))</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>observations <span class="ot">&lt;-</span> arrow<span class="sc">::</span><span class="fu">read_parquet</span>(dataset_path)</span></code></pre></div>
-</section>
-<section id="open-a-file-downloaded-manually" class="level2">
-<h2>Open a file downloaded manually</h2>
-<p>Each row contains the original agronomic fields and eleven weather columns. For example, <code>season_precip_total</code> gives rainfall in millimetres during the crop season. Missing weather is <code>NA</code>; recorded zero rainfall stays zero.</p>
-<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>observations <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(arrow<span class="sc">::</span><span class="fu">read_parquet</span>(<span class="st">&quot;era-carob-climate.parquet&quot;</span>))</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(observations[<span class="fu">c</span>(<span class="st">&quot;source&quot;</span>, <span class="st">&quot;source_row&quot;</span>, <span class="st">&quot;crop&quot;</span>, <span class="st">&quot;yield&quot;</span>, <span class="st">&quot;season_precip_total&quot;</span>, <span class="st">&quot;season_tmax_mean&quot;</span>)])</span></code></pre></div>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>dataset_path <span class="ot">&lt;-</span> <span class="fu">download_era_carob</span>()</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>observations <span class="ot">&lt;-</span> arrow<span class="sc">::</span><span class="fu">read_parquet</span>(dataset_path)</span></code></pre></div>
+<p>Each row contains the original agronomic fields and eleven weather columns. Missing weather is <code>NA</code>; zero rainfall is a recorded estimate. Preview the first rows with selected fields:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(observations[<span class="fu">c</span>(<span class="st">&quot;source&quot;</span>, <span class="st">&quot;source_row&quot;</span>, <span class="st">&quot;crop&quot;</span>, <span class="st">&quot;yield&quot;</span>, <span class="st">&quot;season_precip_total&quot;</span>, <span class="st">&quot;season_tmax_mean&quot;</span>)])</span></code></pre></div>
 <p><a href="https://colab.research.google.com/github/CGIAR-AgWise/era-carob/blob/main/climate/colab/join_observation_climate.ipynb">Explore the combined dataset in R Colab</a> · <a href="https://colab.research.google.com/github/CGIAR-AgWise/era-carob/blob/main/climate/colab/extract_site_season.ipynb">See how the project extracts weather in Python Colab</a></p>
 </section>
 <section id="look-up-daily-rain-and-temperature" class="level2">
 <h2>Look up daily rain and temperature</h2>
-<p>Open <code>era-carob-daily.parquet</code> from the same Hub version. Each row identifies a site by latitude and longitude and a calendar day. Rainfall (<code>rain_mm</code>) is in mm/day. Minimum and maximum air temperature (<code>tmin_c</code>, <code>tmax_c</code>) are in °C. Null values indicate missing estimates. A zero is a returned rainfall estimate of zero. The Parquet footer records the matching observation file SHA-256 and both provider IDs.</p>
+<p>Open <code>era-carob-daily.parquet</code> from the same Hugging Face snapshot. Each row identifies a site by latitude and longitude and a calendar day. Rainfall (<code>rain_mm</code>) is in mm/day. Minimum and maximum air temperature (<code>tmin_c</code>, <code>tmax_c</code>) are in °C. Null values indicate missing estimates. A zero is a returned rainfall estimate of zero. The Parquet footer records the matching observation file SHA-256 and both provider IDs.</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>obs <span class="ot">&lt;-</span> observations[observations<span class="sc">$</span>source <span class="sc">==</span> <span class="st">&quot;era&quot;</span> <span class="sc">&amp;</span> observations<span class="sc">$</span>source_row <span class="sc">==</span> <span class="dv">6964</span><span class="dt">L</span>, ]</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">nrow</span>(obs) <span class="sc">==</span> <span class="dv">1</span><span class="dt">L</span>)</span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>days <span class="ot">&lt;-</span> arrow<span class="sc">::</span><span class="fu">open_dataset</span>(<span class="st">&quot;era-carob-daily.parquet&quot;</span>)</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>days <span class="ot">&lt;-</span> arrow<span class="sc">::</span><span class="fu">open_dataset</span>(<span class="fu">download_era_carob</span>(<span class="at">filename =</span> <span class="st">&quot;era-carob-daily.parquet&quot;</span>))</span>
 <span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>weather <span class="ot">&lt;-</span> days <span class="sc">|&gt;</span></span>
 <span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">filter</span>(latitude <span class="sc">==</span> <span class="sc">!!</span>obs<span class="sc">$</span>latitude, longitude <span class="sc">==</span> <span class="sc">!!</span>obs<span class="sc">$</span>longitude,</span>
 <span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>                date <span class="sc">&gt;=</span> <span class="sc">!!</span>(<span class="fu">as.Date</span>(obs<span class="sc">$</span>planting_date) <span class="sc">-</span> <span class="dv">30</span>),</span>
@@ -100,6 +127,35 @@ nav { align-self:start; position:sticky; top:1rem; max-height:calc(100vh - 2rem)
 <span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">arrange</span>(date)</span>
 <span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(weather)</span></code></pre></div>
 <p><strong>Time coverage.</strong> The producer requests the union of the 30-day preplanting and planting-to-harvest windows at each distinct coordinate pair among observations with at least one linked seasonal feature. A gap between trials can therefore have no rows. An observation without linked seasonal weather has no observation lookup in this companion. These are trial-period provider estimates. The 1991–2020 baseline used to classify seasons is a different product. The daily builder samples each provider’s native grid at the trial coordinates. To audit agreement with a previous seasonal extraction, compare sums, extremes and daily completeness over the identical dates. <a href="https://github.com/CGIAR-AgWise/era-carob/blob/main/climate/README.md#daily-weather">Daily build instructions</a></p>
+</section>
+<section id="calculate-a-site-climate-baseline" class="level2">
+<h2>Calculate a site climate baseline</h2>
+<p>Use <code>era-carob-history.parquet</code> for historical comparisons. Join by the exact latitude and longitude in the matching observation Parquet. Sites sharing coordinates share a weather history. The trial-window companion remains available for smaller downloads. The historical file uses the same fields and units, with 32-bit weather values and 64-bit coordinates. It includes days between trials and coordinates without linked trial weather.</p>
+<p>Coverage begins on 2 January 1950 for daily minimum and maximum temperature and 1 January 1981 for rainfall. This snapshot ends on 31 December 2025. Provider masks can leave values missing over water or outside the CHIRPS footprint. A calculation needs complete daily coverage for the variable and window being compared. <a href="https://developers.google.com/earth-engine/datasets/catalog/UCSB-CHC_CHIRPS_V3_DAILY_RNL">CHIRPS v3 daily rainfall</a> · <a href="https://developers.google.com/earth-engine/datasets/catalog/ECMWF_ERA5_LAND_DAILY_AGGR">ERA5-Land daily temperature</a></p>
+<p>This optional step downloads the 843 MB history once. For the May–August trial above, the example computes a 1991–2020 rainfall reference using the same calendar window each year. Check the number of complete seasons before calculating an anomaly. For a window that crosses New Year, carry the end date into the following year and declare how leap days are handled.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>history_path <span class="ot">&lt;-</span> <span class="fu">download_era_carob</span>(<span class="at">filename =</span> <span class="st">&quot;era-carob-history.parquet&quot;</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Use the stored field types. Some R Arrow versions interpret the custom</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="co"># rainfall provenance metadata as R attributes during column selection.</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>fields <span class="ot">&lt;-</span> arrow<span class="sc">::</span>ParquetFileReader<span class="sc">$</span><span class="fu">create</span>(history_path)<span class="sc">$</span><span class="fu">GetSchema</span>()<span class="sc">$</span>fields</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>history <span class="ot">&lt;-</span> arrow<span class="sc">::</span><span class="fu">open_dataset</span>(history_path, <span class="at">schema =</span> arrow<span class="sc">::</span><span class="fu">schema</span>(fields))</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>site_days <span class="ot">&lt;-</span> history <span class="sc">|&gt;</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">filter</span>(latitude <span class="sc">==</span> <span class="sc">!!</span>obs<span class="sc">$</span>latitude, longitude <span class="sc">==</span> <span class="sc">!!</span>obs<span class="sc">$</span>longitude,</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>                date <span class="sc">&gt;=</span> <span class="fu">as.Date</span>(<span class="st">&quot;1991-01-01&quot;</span>), date <span class="sc">&lt;=</span> <span class="fu">as.Date</span>(<span class="st">&quot;2020-12-31&quot;</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(date, rain_mm) <span class="sc">|&gt;</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">collect</span>()</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>years <span class="ot">&lt;-</span> <span class="dv">1991</span><span class="sc">:</span><span class="dv">2020</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>season_mm <span class="ot">&lt;-</span> <span class="fu">vapply</span>(years, <span class="cf">function</span>(y) {</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>  window <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="fu">as.Date</span>(<span class="fu">sprintf</span>(<span class="st">&quot;%d-05-11&quot;</span>, y)),</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>                <span class="fu">as.Date</span>(<span class="fu">sprintf</span>(<span class="st">&quot;%d-08-31&quot;</span>, y)), <span class="at">by =</span> <span class="st">&quot;day&quot;</span>)</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">sum</span>(site_days<span class="sc">$</span>rain_mm[<span class="fu">match</span>(window, site_days<span class="sc">$</span>date)])</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>}, <span class="fu">numeric</span>(<span class="dv">1</span>))</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>complete_seasons <span class="ot">&lt;-</span> <span class="fu">sum</span>(<span class="fu">is.finite</span>(season_mm))</span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (complete_seasons <span class="sc">==</span> <span class="fu">length</span>(years)) {</span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>  reference_mm <span class="ot">&lt;-</span> <span class="fu">mean</span>(season_mm)</span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>  anomaly_mm <span class="ot">&lt;-</span> obs<span class="sc">$</span>season_precip_total <span class="sc">-</span> reference_mm</span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span>(<span class="fu">c</span>(<span class="at">complete_seasons =</span> complete_seasons, <span class="at">reference_mm =</span> reference_mm, <span class="at">anomaly_mm =</span> anomaly_mm))</span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<p>For ERA source row 6964, all 30 reference seasons are complete. The 11 May–31 August reference averages <strong>721.63 mm</strong> at 7.783° N, 8.601° E. The linked 2003 trial value is <strong>751.11 mm</strong>, or <strong>29.48 mm above</strong> that reference.</p>
 </section>
 <section id="from-a-published-trial-to-a-climate-exposure" class="level2">
 <h2>From a published trial to a climate exposure</h2>
@@ -248,10 +304,10 @@ nav { align-self:start; position:sticky; top:1rem; max-height:calc(100vh - 2rem)
 <h2>How the project builds the combined file</h2>
 <p>The production command <code>python climate/build_handoff.py</code> builds the intermediate weather table, validates it against the original candidate, and writes the combined Parquet beside the candidate. The Parquet file preserves observation order and stores cross-language provenance in its <code>era_carob</code> schema metadata. Parse this JSON for archive pins, all ERA date holds, feature rules and input checksums. The grouped coverage JSON uses zlib compression and base64 encoding in <code>climate_metadata.coverage_zlib_base64</code>. Producers also receive the plain coverage CSV. Retain the intermediate Parquet for grid cells, windows and provider versions. <a href="https://github.com/CGIAR-AgWise/era-carob/blob/main/climate/build_handoff.py">Build code</a> · <a href="https://github.com/CGIAR-AgWise/era-carob/blob/main/audit/check_climate.R">Validation and merge</a></p>
 <p>For maintainers with the complete handoff already in hand, run this final step from the repository root:</p>
-<div class="sourceCode" id="cb4"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">SF001_INPUTS</span><span class="op">=</span><span class="st">&quot;</span><span class="va">${SF001_INPUTS</span><span class="op">:-</span>downloaded_data/sf001-issue94<span class="va">}</span><span class="st">&quot;</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> audit/check_climate.R <span class="st">&quot;</span><span class="va">$SF001_INPUTS</span><span class="st">/sf001-review.rds&quot;</span> <span class="dt">\</span></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  climate/data/climate.parquet climate/feature_windows.csv climate/data/coverage.csv <span class="dt">\</span></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;</span><span class="va">$SF001_INPUTS</span><span class="st">/era-carob-climate.parquet&quot;</span></span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">SF001_INPUTS</span><span class="op">=</span><span class="st">&quot;</span><span class="va">${SF001_INPUTS</span><span class="op">:-</span>downloaded_data/sf001-issue94<span class="va">}</span><span class="st">&quot;</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> audit/check_climate.R <span class="st">&quot;</span><span class="va">$SF001_INPUTS</span><span class="st">/sf001-review.rds&quot;</span> <span class="dt">\</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  climate/data/climate.parquet climate/feature_windows.csv climate/data/coverage.csv <span class="dt">\</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;</span><span class="va">$SF001_INPUTS</span><span class="st">/era-carob-climate.parquet&quot;</span></span></code></pre></div>
 </section>
 <section id="producer-reference-the-13-columns-of-the-intermediate-climateparquet" class="level2">
 <h2>Producer reference: the 13 columns of the intermediate climate.parquet</h2>
@@ -335,7 +391,7 @@ nav { align-self:start; position:sticky; top:1rem; max-height:calc(100vh - 2rem)
 <section id="crop-model-inputs-and-citation" class="level2">
 <h2>Crop model inputs and citation</h2>
 <p>The appended features describe rainfall, temperature and calendar windows. The agronomic table includes source-reported soil data with uneven coverage. A checked raw toolkit record contains texture and bulk density, plus water-balance estimates derived with pedotransfer functions and crop defaults. The toolkit configuration uses ISRIC SoilGrids for coarse fragments and OpenLandMap for sand, clay and bulk density. It also uses HWSD for rooting-depth context. The merged observation table has 107,186 rows with source-reported clay, 104,551 with pH, 71,166 with organic carbon and 9,908 with bulk density. These fields do not provide a validated soil profile by depth. Daily solar radiation is missing from the daily weather product. DSSAT requires daily radiation alongside rainfall and minimum and maximum temperature. Wind and humidity matter for some evapotranspiration methods. Check layer depths, hydraulic properties, cultivar and management before using a trial in a simulation. <a href="https://dssat.net/data/minimum-data/">DSSAT minimum inputs</a> · <a href="https://isric.org/explore/soilgrids">ISRIC SoilGrids</a></p>
-<p>The proposed Alliance route is to submit the three Parquet files as one versioned dataset through TIP for curation in Harvard Dataverse. The SFP Data Hub can use that dataset DOI and expose the same versioned files. Record both the dataset DOI and its Dataverse version. Cite the versioned Zenodo software DOI as a related identifier, the GitHub commit for source inspection, and the original ERA, Carob and weather source identifiers for provenance.</p>
+<p>The proposed Alliance route is to submit the four Parquet files as one versioned dataset through TIP for curation in Harvard Dataverse. Hugging Face serves the original files. The SFP catalogue can cite the archival dataset DOI once assigned. Record both the dataset DOI and its Dataverse version. Cite the versioned Zenodo software DOI as a related identifier, the GitHub commit for source inspection, and the original ERA, Carob and weather source identifiers for provenance.</p>
 </section>
 
 </main></div>
