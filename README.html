@@ -369,13 +369,22 @@ eligible observation. Users open
 <strong><code>era-carob-climate.parquet</code></strong> once. The review
 build has 351 agronomic and provenance fields plus 11 weather fields.
 Observations without weather remain in the table.</p>
-<p><strong>Find the latest dataset.</strong> Open the <a href="https://cgiar-sustainable-farming.github.io/">SFP Data Hub</a> and
-look for <strong>ERA–Carob agronomy and seasonal weather</strong>.
-Choose a published dataset version and copy its Parquet distribution URL
-and SHA-256. The Hub record and download URLs are pending. Until
-publication, the R Colab opens a four-observation example. For daily
-data, use the daily file from the same record. <a href="climate/docs/linkage-guide.md#download-the-dataset-from-r">Download
-from R</a>.</p>
+<p>Start with the <a href="https://huggingface.co/datasets/CGIAR-SFP/era-carob">public
+ERA–Carob dataset on Hugging Face</a>. Download
+<strong>era-carob-climate.parquet</strong> for 357,270 agronomic
+observations with seasonal weather already attached where available. No
+account or manual join is required. The examples use the <strong>11
+December 2026</strong> snapshot. The dataset card lists current files,
+source licences and citations.</p>
+<p><strong>Quick start in R.</strong> From a repository checkout,
+install <code>arrow</code> and <code>digest</code> once, then run:</p>
+<pre class="r"><code>source(&quot;script/download_dataset.R&quot;)
+observations &lt;- arrow::read_parquet(download_era_carob())
+dim(observations)  # 357270 rows, 362 columns</code></pre>
+<p>The helper downloads 9.72 MB and verifies its SHA-256. For daily
+weather during trials, seasonal baselines and the production linkage
+table, see the <a href="climate/docs/linkage-guide.md#find-the-latest-eracarob-dataset">four-file
+guide</a>.</p>
 <div id="start-here" class="section level3">
 <h3>Start here</h3>
 <table>
@@ -432,8 +441,8 @@ observations into site-seasons, extracts weather once per season, then
 joins the validated features back by source and row. The schema (SF-003)
 documents the resulting fields. The R notebook is a worked example for
 dataset users. The Python notebook illustrates the producer’s extraction
-step for one season. <a href="climate/colab/extract_site_season.ipynb">Extraction
-example</a></p>
+step for one season. <a href="https://colab.research.google.com/github/CGIAR-AgWise/era-carob/blob/main/climate/colab/extract_site_season.ipynb">Explore
+one site-season in Python Colab</a></p>
 <p>This Sustainable Farming Science Program collaboration involves the
 Alliance of Bioversity International and CIAT and IITA. Cedric Ngakou
 developed the transformation and merge, Namita Joshi leads climate
@@ -496,8 +505,9 @@ files/sections and distinct claims identified. This is one innovation
 and its documentation knowledge product, not two knowledge products or
 two datasets. Archive the versioned software on Zenodo and link its DOI
 from the SFP Hub dataset metadata.</p>
-<p>The documented snapshot identifies the pinned inputs and schema, not
-a rights-cleared dataset publication.</p>
+<p>The <a href="https://huggingface.co/datasets/CGIAR-SFP/era-carob">public
+dataset card</a> documents reuse terms for the distributed observations
+and weather.</p>
 <p>Cedric leads transformation/merge review; Namita leads climate
 integration and its documentation update. Agree publication
 authors/order and affiliations for the shared record, preserving
@@ -801,9 +811,8 @@ precision, provenance and holds</a>. Climate has been extracted for
 9,096 of 9,097 eligible site-seasons (94,844 observations; an
 observation needs an exact harvest date as well as a planting date), and
 the handoff passes <code>audit/check_climate.R</code>. See the <a href="https://cgiar-agwise.github.io/era-carob/climate/docs/climate_report.html">climate
-linkage report</a>. The handoff file is held outside the repository
-pending an approved distribution location, and Cedric’s review of the
-transformation is outstanding. Namita owns climate integration and
+linkage report</a>. The public dataset includes the production handoff
+as <code>climate.parquet</code>. Namita owns climate integration and
 source interpretation; Cedric reviews the transformation.</p>
 </div>
 
