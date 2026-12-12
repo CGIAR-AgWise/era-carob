@@ -65,7 +65,11 @@ Coverage begins on 2 January 1950 for daily minimum and maximum temperature and 
 This optional step downloads the 843 MB history once. For the May–August trial above, the example computes a 1991–2020 rainfall reference using the same calendar window each year. Check the number of complete seasons before calculating an anomaly. For a window that crosses New Year, carry the end date into the following year and declare how leap days are handled.
 
 ```r
-history <- arrow::open_dataset(download_era_carob(filename = "era-carob-history.parquet"))
+history_path <- download_era_carob(filename = "era-carob-history.parquet")
+# Use the stored field types. Some R Arrow versions interpret the custom
+# rainfall provenance metadata as R attributes during column selection.
+fields <- arrow::ParquetFileReader$create(history_path)$GetSchema()$fields
+history <- arrow::open_dataset(history_path, schema = arrow::schema(fields))
 site_days <- history |>
   dplyr::filter(latitude == !!obs$latitude, longitude == !!obs$longitude,
                 date >= as.Date("1991-01-01"), date <= as.Date("2020-12-31")) |>
