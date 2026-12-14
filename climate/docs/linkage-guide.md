@@ -4,29 +4,34 @@
 
 ## Find the latest ERA–Carob dataset
 
-Open the [SFP Data Hub](https://cgiar-sustainable-farming.github.io/) and look for **ERA–Carob agronomy and seasonal weather**. Choose a published dataset version and copy its Parquet distribution URL and SHA-256. The Hub record and download URLs are pending. Until publication, the R Colab opens a four-observation example. For daily data, use the daily file from the same record.
+Start with the [public ERA–Carob dataset on Hugging Face](https://huggingface.co/datasets/CGIAR-SFP/era-carob). Download **era-carob-climate.parquet** for 357,270 agronomic observations with seasonal weather already attached where available. No account or manual join is required. The examples use the **11 December 2026** snapshot. The dataset card lists current files, source licences and citations.
+
+| File | Download | Choose it for |
+|---|---:|---|
+| [era-carob-climate.parquet](https://huggingface.co/datasets/CGIAR-SFP/era-carob/resolve/131821c7db9f474a36194bb24a6392670be2ecbf/era-carob-climate.parquet) | 9.72 MB | Outcomes, management and eleven linked weather variables |
+| [era-carob-daily.parquet](https://huggingface.co/datasets/CGIAR-SFP/era-carob/resolve/131821c7db9f474a36194bb24a6392670be2ecbf/era-carob-daily.parquet) | 7.21 MB | Daily weather in trial and preplanting windows at 2,097 coordinates |
+| [era-carob-history.parquet](https://huggingface.co/datasets/CGIAR-SFP/era-carob/resolve/131821c7db9f474a36194bb24a6392670be2ecbf/era-carob-history.parquet) | 842.73 MB | Daily history at 7,501 coordinates for site-specific baselines |
+| [climate.parquet](https://huggingface.co/datasets/CGIAR-SFP/era-carob/resolve/131821c7db9f474a36194bb24a6392670be2ecbf/climate.parquet) | 1.76 MB | Reproduce the linkage and inspect feature windows, grids and providers |
+
+All four downloads are pinned to the same revision. [SHA-256 manifest](https://huggingface.co/datasets/CGIAR-SFP/era-carob/resolve/131821c7db9f474a36194bb24a6392670be2ecbf/SHA256SUMS).
 
 ## Download the dataset from R
 
-Set `ERA_CAROB_DATA_URL` and `ERA_CAROB_DATA_SHA256` to the values from the same Hub record. The helper verifies the download.
+From the repository root, run the following in R. The helper caches each file and checks its SHA-256 before returning the path.
 
 ```r
 # Install once
-install.packages(c("arrow", "digest"))
+install.packages(c("arrow", "digest", "dplyr"), repos = "https://cloud.r-project.org")
 
 # From the repository checkout
 source("script/download_dataset.R")
-dataset_path <- download_era_carob(Sys.getenv("ERA_CAROB_DATA_URL"),
-                                   Sys.getenv("ERA_CAROB_DATA_SHA256"))
+dataset_path <- download_era_carob()
 observations <- arrow::read_parquet(dataset_path)
 ```
 
-## Open a file downloaded manually
-
-Each row contains the original agronomic fields and eleven weather columns. For example, `season_precip_total` gives rainfall in millimetres during the crop season. Missing weather is `NA`; recorded zero rainfall stays zero.
+Each row contains the original agronomic fields and eleven weather columns. Missing weather is `NA`; zero rainfall is a recorded estimate. Preview the first rows with selected fields:
 
 ```r
-observations <- as.data.frame(arrow::read_parquet("era-carob-climate.parquet"))
 head(observations[c("source", "source_row", "crop", "yield", "season_precip_total", "season_tmax_mean")])
 ```
 
@@ -34,12 +39,12 @@ head(observations[c("source", "source_row", "crop", "yield", "season_precip_tota
 
 ## Look up daily rain and temperature
 
-Open `era-carob-daily.parquet` from the same Hub version. Each row identifies a site by latitude and longitude and a calendar day. Rainfall (`rain_mm`) is in mm/day. Minimum and maximum air temperature (`tmin_c`, `tmax_c`) are in °C. Null values indicate missing estimates. A zero is a returned rainfall estimate of zero. The Parquet footer records the matching observation file SHA-256 and both provider IDs.
+Open `era-carob-daily.parquet` from the same Hugging Face snapshot. Each row identifies a site by latitude and longitude and a calendar day. Rainfall (`rain_mm`) is in mm/day. Minimum and maximum air temperature (`tmin_c`, `tmax_c`) are in °C. Null values indicate missing estimates. A zero is a returned rainfall estimate of zero. The Parquet footer records the matching observation file SHA-256 and both provider IDs.
 
 ```r
 obs <- observations[observations$source == "era" & observations$source_row == 6964L, ]
 stopifnot(nrow(obs) == 1L)
-days <- arrow::open_dataset("era-carob-daily.parquet")
+days <- arrow::open_dataset(download_era_carob(filename = "era-carob-daily.parquet"))
 weather <- days |>
   dplyr::filter(latitude == !!obs$latitude, longitude == !!obs$longitude,
                 date >= !!(as.Date(obs$planting_date) - 30),
@@ -50,6 +55,41 @@ head(weather)
 ```
 
 **Time coverage.** The producer requests the union of the 30-day preplanting and planting-to-harvest windows at each distinct coordinate pair among observations with at least one linked seasonal feature. A gap between trials can therefore have no rows. An observation without linked seasonal weather has no observation lookup in this companion. These are trial-period provider estimates. The 1991–2020 baseline used to classify seasons is a different product. The daily builder samples each provider’s native grid at the trial coordinates. To audit agreement with a previous seasonal extraction, compare sums, extremes and daily completeness over the identical dates. [Daily build instructions](../README.md#daily-weather)
+
+## Calculate a site climate baseline
+
+Use `era-carob-history.parquet` for historical comparisons. Join by the exact latitude and longitude in the matching observation Parquet. Sites sharing coordinates share a weather history. The trial-window companion remains available for smaller downloads. The historical file uses the same fields and units, with 32-bit weather values and 64-bit coordinates. It includes days between trials and coordinates without linked trial weather.
+
+Coverage begins on 2 January 1950 for daily minimum and maximum temperature and 1 January 1981 for rainfall. This snapshot ends on 31 December 2025. Provider masks can leave values missing over water or outside the CHIRPS footprint. A calculation needs complete daily coverage for the variable and window being compared. [CHIRPS v3 daily rainfall](https://developers.google.com/earth-engine/datasets/catalog/UCSB-CHC_CHIRPS_V3_DAILY_RNL) · [ERA5-Land daily temperature](https://developers.google.com/earth-engine/datasets/catalog/ECMWF_ERA5_LAND_DAILY_AGGR)
+
+This optional step downloads the 843 MB history once. For the May–August trial above, the example computes a 1991–2020 rainfall reference using the same calendar window each year. Check the number of complete seasons before calculating an anomaly. For a window that crosses New Year, carry the end date into the following year and declare how leap days are handled.
+
+```r
+history_path <- download_era_carob(filename = "era-carob-history.parquet")
+# Use the stored field types. Some R Arrow versions interpret the custom
+# rainfall provenance metadata as R attributes during column selection.
+fields <- arrow::ParquetFileReader$create(history_path)$GetSchema()$fields
+history <- arrow::open_dataset(history_path, schema = arrow::schema(fields))
+site_days <- history |>
+  dplyr::filter(latitude == !!obs$latitude, longitude == !!obs$longitude,
+                date >= as.Date("1991-01-01"), date <= as.Date("2020-12-31")) |>
+  dplyr::select(date, rain_mm) |>
+  dplyr::collect()
+years <- 1991:2020
+season_mm <- vapply(years, function(y) {
+  window <- seq(as.Date(sprintf("%d-05-11", y)),
+                as.Date(sprintf("%d-08-31", y)), by = "day")
+  sum(site_days$rain_mm[match(window, site_days$date)])
+}, numeric(1))
+complete_seasons <- sum(is.finite(season_mm))
+if (complete_seasons == length(years)) {
+  reference_mm <- mean(season_mm)
+  anomaly_mm <- obs$season_precip_total - reference_mm
+  print(c(complete_seasons = complete_seasons, reference_mm = reference_mm, anomaly_mm = anomaly_mm))
+}
+```
+
+For ERA source row 6964, all 30 reference seasons are complete. The 11 May–31 August reference averages **721.63 mm** at 7.783° N, 8.601° E. The linked 2003 trial value is **751.11 mm**, or **29.48 mm above** that reference.
 
 ## From a published trial to a climate exposure
 
@@ -145,4 +185,4 @@ Rscript audit/check_climate.R "$SF001_INPUTS/sf001-review.rds" \
 
 The appended features describe rainfall, temperature and calendar windows. The agronomic table includes source-reported soil data with uneven coverage. A checked raw toolkit record contains texture and bulk density, plus water-balance estimates derived with pedotransfer functions and crop defaults. The toolkit configuration uses ISRIC SoilGrids for coarse fragments and OpenLandMap for sand, clay and bulk density. It also uses HWSD for rooting-depth context. The merged observation table has 107,186 rows with source-reported clay, 104,551 with pH, 71,166 with organic carbon and 9,908 with bulk density. These fields do not provide a validated soil profile by depth. Daily solar radiation is missing from the daily weather product. DSSAT requires daily radiation alongside rainfall and minimum and maximum temperature. Wind and humidity matter for some evapotranspiration methods. Check layer depths, hydraulic properties, cultivar and management before using a trial in a simulation. [DSSAT minimum inputs](https://dssat.net/data/minimum-data/) · [ISRIC SoilGrids](https://isric.org/explore/soilgrids)
 
-The proposed Alliance route is to submit the three Parquet files as one versioned dataset through TIP for curation in Harvard Dataverse. The SFP Data Hub can use that dataset DOI and expose the same versioned files. Record both the dataset DOI and its Dataverse version. Cite the versioned Zenodo software DOI as a related identifier, the GitHub commit for source inspection, and the original ERA, Carob and weather source identifiers for provenance.
+The proposed Alliance route is to submit the four Parquet files as one versioned dataset through TIP for curation in Harvard Dataverse. Hugging Face serves the original files. The SFP catalogue can cite the archival dataset DOI once assigned. Record both the dataset DOI and its Dataverse version. Cite the versioned Zenodo software DOI as a related identifier, the GitHub commit for source inspection, and the original ERA, Carob and weather source identifiers for provenance.

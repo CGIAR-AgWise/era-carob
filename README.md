@@ -19,14 +19,26 @@ crop’s recorded growing season to each eligible observation. Users open
 and provenance fields plus 11 weather fields. Observations without
 weather remain in the table.
 
-**Find the latest dataset.** Open the [SFP Data
-Hub](https://cgiar-sustainable-farming.github.io/) and look for
-**ERA–Carob agronomy and seasonal weather**. Choose a published dataset
-version and copy its Parquet distribution URL and SHA-256. The Hub
-record and download URLs are pending. Until publication, the R Colab
-opens a four-observation example. For daily data, use the daily file
-from the same record. [Download from
-R](climate/docs/linkage-guide.md#download-the-dataset-from-r).
+Start with the [public ERA–Carob dataset on Hugging
+Face](https://huggingface.co/datasets/CGIAR-SFP/era-carob). Download
+**era-carob-climate.parquet** for 357,270 agronomic observations with
+seasonal weather already attached where available. No account or manual
+join is required. The examples use the **11 December 2026** snapshot.
+The dataset card lists current files, source licences and citations.
+
+**Quick start in R.** From a repository checkout, install `arrow` and
+`digest` once, then run:
+
+``` r
+source("script/download_dataset.R")
+observations <- arrow::read_parquet(download_era_carob())
+dim(observations)  # 357270 rows, 362 columns
+```
+
+The helper downloads 9.72 MB and verifies its SHA-256. For daily weather
+during trials, seasonal baselines and the production linkage table, see
+the [four-file
+guide](climate/docs/linkage-guide.md#find-the-latest-eracarob-dataset).
 
 ### Start here
 
@@ -46,7 +58,8 @@ extracts weather once per season, then joins the validated features back
 by source and row. The schema (SF-003) documents the resulting fields.
 The R notebook is a worked example for dataset users. The Python
 notebook illustrates the producer’s extraction step for one season.
-[Extraction example](climate/colab/extract_site_season.ipynb)
+[Explore one site-season in Python
+Colab](https://colab.research.google.com/github/CGIAR-AgWise/era-carob/blob/main/climate/colab/extract_site_season.ipynb)
 
 This Sustainable Farming Science Program collaboration involves the
 Alliance of Bioversity International and CIAT and IITA. Cedric Ngakou
@@ -76,8 +89,9 @@ knowledge product, not two knowledge products or two datasets. Archive
 the versioned software on Zenodo and link its DOI from the SFP Hub
 dataset metadata.
 
-The documented snapshot identifies the pinned inputs and schema, not a
-rights-cleared dataset publication.
+The [public dataset
+card](https://huggingface.co/datasets/CGIAR-SFP/era-carob) documents
+reuse terms for the distributed observations and weather.
 
 Cedric leads transformation/merge review; Namita leads climate
 integration and its documentation update. Agree publication
@@ -292,7 +306,6 @@ observations; an observation needs an exact harvest date as well as a
 planting date), and the handoff passes `audit/check_climate.R`. See the
 [climate linkage
 report](https://cgiar-agwise.github.io/era-carob/climate/docs/climate_report.html).
-The handoff file is held outside the repository pending an approved
-distribution location, and Cedric’s review of the transformation is
-outstanding. Namita owns climate integration and source interpretation;
-Cedric reviews the transformation.
+The public dataset includes the production handoff as `climate.parquet`.
+Namita owns climate integration and source interpretation; Cedric
+reviews the transformation.

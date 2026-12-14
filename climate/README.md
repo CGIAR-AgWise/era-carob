@@ -1,12 +1,12 @@
 # Weather in the merged ERA–Carob dataset
 
-Open the prepared `era-carob-climate.parquet` with `arrow::read_parquet()`. Each original observation has eleven weather columns for its site and season. Missing estimates are `NA`. The [dataset guide](docs/linkage-guide.md) explains the variables, units, coverage and limitations. The SFP Data Hub will host the data. Zenodo will archive the software.
+Open the prepared `era-carob-climate.parquet` with `arrow::read_parquet()`. Each original observation has eleven weather columns for its site and season. Missing estimates are `NA`. The [dataset guide](docs/linkage-guide.md) explains the variables, units, coverage and limitations. Get all four original Parquet files from [CGIAR-SFP on Hugging Face](https://huggingface.co/datasets/CGIAR-SFP/era-carob). Zenodo will archive the software.
 
 [Climate linkage report](https://cgiar-agwise.github.io/era-carob/climate/docs/climate_report.html) · [Repository overview](../README.md#start-here) · [Schema and dictionaries](../docs/SF-003.md) · [R reader example](colab/join_observation_climate.ipynb)
 
 ## Producer workflow
 
-The root Makefile exposes the two build stages. Run `make candidate` to prepare the agronomic table. If the original production handoff is available, run `make dataset CLIMATE_HANDOFF=/path/to/climate.parquet`. The following commands are for producers generating that handoff from Earth Engine. The [one-season Python tutorial](colab/extract_site_season.ipynb) illustrates this step. Earlier training notebooks and execution logs under `colab/` document toolkit exploration.
+The root Makefile exposes the two build stages. Run `make candidate` to prepare the agronomic table. Download the [production handoff](https://huggingface.co/datasets/CGIAR-SFP/era-carob/resolve/131821c7db9f474a36194bb24a6392670be2ecbf/climate.parquet), then run `make dataset CLIMATE_HANDOFF=/path/to/climate.parquet`. The following commands are for producers generating that handoff from Earth Engine. The [one-season Python tutorial](colab/extract_site_season.ipynb) illustrates this step. Earlier training notebooks and execution logs under `colab/` document toolkit exploration.
 
 From the repository root, build the corrected candidate following the [input instructions](../README.md#build-and-inspect-the-candidate). Use a fresh extraction directory when changing site lists. Generate the keys and weather once for the project:
 
@@ -23,4 +23,6 @@ The extractor needs access to the configured Earth Engine project. The last comm
 
 ## Daily weather
 
-After building the combined Parquet, authenticate Earth Engine and run `make daily GCP_PROJECT_ID=your-registered-project`. Distribute the resulting `era-carob-daily.parquet` with that exact observation Parquet. This additional provider extraction covers the site windows of observations with linked seasonal weather. Its metadata records the observation Parquet checksum. Filter daily rows by coordinates and the observation window.
+Readers can [download trial-window daily weather](https://huggingface.co/datasets/CGIAR-SFP/era-carob/resolve/131821c7db9f474a36194bb24a6392670be2ecbf/era-carob-daily.parquet) or use the separate [daily history](https://huggingface.co/datasets/CGIAR-SFP/era-carob/resolve/131821c7db9f474a36194bb24a6392670be2ecbf/era-carob-history.parquet) for baselines. The [worked lookup](docs/linkage-guide.md#look-up-daily-rain-and-temperature) uses one trial’s coordinates and dates.
+
+To regenerate trial-window weather after building the combined Parquet, authenticate Earth Engine and run `make daily GCP_PROJECT_ID=your-registered-project`. Distribute the resulting `era-carob-daily.parquet` with that exact observation Parquet. This additional provider extraction covers the site windows of observations with linked seasonal weather. Its metadata records the observation Parquet checksum. Filter daily rows by coordinates and the observation window.
