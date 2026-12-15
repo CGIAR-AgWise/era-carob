@@ -47,6 +47,6 @@ The notebooks were straightforward to follow, and the outputs are well documente
 
 ## Links
 
-- ERA × Carob pipeline: https://github.com/CGIAR-AgWise/era-carob
+- ERA × Carob pipeline: https://github.com/CGIAR-Sustainable-Farming/era-carob
 - CGIAR Climate Data Toolkit: https://github.com/CGIAR-Climate-Data-Hub/climate-toolkit
 - Toolkit documentation: https://CGIAR-Climate-Data-Hub.github.io/climate-toolkit/

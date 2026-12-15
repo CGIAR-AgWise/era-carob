@@ -44,8 +44,8 @@ guide](climate/docs/linkage-guide.md#find-the-latest-eracarob-dataset).
 
 | What you want to do | Where to start |
 |----|----|
-| Use the merged data | [Open the dataset guide (HTML)](https://cgiar-agwise.github.io/era-carob/climate/docs/linkage-guide.html) for the file layout, interpretation and limitations. [Explore one table in R Colab](https://colab.research.google.com/github/CGIAR-AgWise/era-carob/blob/main/climate/colab/join_observation_climate.ipynb). |
-| See the climate results | [Climate linkage report](https://cgiar-agwise.github.io/era-carob/climate/docs/climate_report.html): how climate was attached, the eleven weather values, papers and observations covered, and yields in dry, wet and hot seasons compared with normal seasons. |
+| Use the merged data | [Open the dataset guide (HTML)](https://cgiar-sustainable-farming.github.io/era-carob/climate/docs/linkage-guide.html) for the file layout, interpretation and limitations. [Explore one table in R Colab](https://colab.research.google.com/github/CGIAR-Sustainable-Farming/era-carob/blob/main/climate/colab/join_observation_climate.ipynb). |
+| See the climate results | [Climate linkage report](https://cgiar-sustainable-farming.github.io/era-carob/climate/docs/climate_report.html): how climate was attached, the eleven weather values, papers and observations covered, and yields in dry, wet and hot seasons compared with normal seasons. |
 | Look up a field | [Schema and dictionaries](docs/SF-003.md) covers the original fields, weather definitions, units and source mappings. |
 | Reproduce the build | From the repository root, `make candidate` verifies the pinned archives and builds the observations. With the matching extraction, `make dataset CLIMATE_HANDOFF=/path/to/climate.parquet` validates the weather and writes the combined Parquet beside the candidate. [Dependencies and inputs](#build-and-inspect-the-candidate) · [Climate producer workflow](climate/README.md). |
 
@@ -59,7 +59,7 @@ by source and row. The schema (SF-003) documents the resulting fields.
 The R notebook is a worked example for dataset users. The Python
 notebook illustrates the producer’s extraction step for one season.
 [Explore one site-season in Python
-Colab](https://colab.research.google.com/github/CGIAR-AgWise/era-carob/blob/main/climate/colab/extract_site_season.ipynb)
+Colab](https://colab.research.google.com/github/CGIAR-Sustainable-Farming/era-carob/blob/main/climate/colab/extract_site_season.ipynb)
 
 This Sustainable Farming Science Program collaboration involves the
 Alliance of Bioversity International and CIAT and IITA. Cedric Ngakou
@@ -122,14 +122,14 @@ version.
 
 ### Build and inspect the candidate
 
-PRs [\#2](https://github.com/CGIAR-AgWise/era-carob/pull/2) and
-[\#3](https://github.com/CGIAR-AgWise/era-carob/pull/3) are merged.
+PRs [\#2](https://github.com/CGIAR-Sustainable-Farming/era-carob/pull/2) and
+[\#3](https://github.com/CGIAR-Sustainable-Farming/era-carob/pull/3) are merged.
 Start from current main and record its exact commit; for repeatable
 review, check out the agreed commit. From a terminal with Git, curl,
 Python 3 and R installed:
 
 ``` sh
-git clone https://github.com/CGIAR-AgWise/era-carob.git
+git clone https://github.com/CGIAR-Sustainable-Farming/era-carob.git
 cd era-carob
 git switch main
 git pull --ff-only
@@ -204,7 +204,7 @@ counts](report/audit/current_crop_labels.csv)
 ### Why the historical totals changed
 
 The [June
-report](https://github.com/CGIAR-AgWise/era-carob/tree/81eef14c11437bddf8bb5914436e4525b45c6cce)
+report](https://github.com/CGIAR-Sustainable-Farming/era-carob/tree/81eef14c11437bddf8bb5914436e4525b45c6cce)
 recorded 244,094 ERA rows and 491,087 stacked rows across 321 columns.
 Replay gives **244,041 and 491,034**, respectively, with the same
 246,993 Carob baseline, 1,720 ERA IDs and 17 ERA-only country strings.
@@ -305,7 +305,7 @@ has been extracted for 9,096 of 9,097 eligible site-seasons (94,844
 observations; an observation needs an exact harvest date as well as a
 planting date), and the handoff passes `audit/check_climate.R`. See the
 [climate linkage
-report](https://cgiar-agwise.github.io/era-carob/climate/docs/climate_report.html).
+report](https://cgiar-sustainable-farming.github.io/era-carob/climate/docs/climate_report.html).
 The public dataset includes the production handoff as `climate.parquet`.
 Namita owns climate integration and source interpretation; Cedric
 reviews the transformation.

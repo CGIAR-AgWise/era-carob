@@ -1,6 +1,6 @@
 # The ERA–Carob dataset with seasonal weather
 
-[Repository overview](https://github.com/CGIAR-AgWise/era-carob) · [Agronomic schema and field dictionary](../../docs/SF-003.md) · [Producer workflow](../README.md)
+[Repository overview](https://github.com/CGIAR-Sustainable-Farming/era-carob) · [Agronomic schema and field dictionary](../../docs/SF-003.md) · [Producer workflow](../README.md)
 
 ## Find the latest ERA–Carob dataset
 
@@ -35,7 +35,7 @@ Each row contains the original agronomic fields and eleven weather columns. Miss
 head(observations[c("source", "source_row", "crop", "yield", "season_precip_total", "season_tmax_mean")])
 ```
 
-[Explore the combined dataset in R Colab](https://colab.research.google.com/github/CGIAR-AgWise/era-carob/blob/main/climate/colab/join_observation_climate.ipynb) · [See how the project extracts weather in Python Colab](https://colab.research.google.com/github/CGIAR-AgWise/era-carob/blob/main/climate/colab/extract_site_season.ipynb)
+[Explore the combined dataset in R Colab](https://colab.research.google.com/github/CGIAR-Sustainable-Farming/era-carob/blob/main/climate/colab/join_observation_climate.ipynb) · [See how the project extracts weather in Python Colab](https://colab.research.google.com/github/CGIAR-Sustainable-Farming/era-carob/blob/main/climate/colab/extract_site_season.ipynb)
 
 ## Look up daily rain and temperature
 

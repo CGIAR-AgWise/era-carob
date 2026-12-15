@@ -1,7 +1,7 @@
 {
   "sf001": {
     "status": "unpublished review candidate",
-    "repository": "https://github.com/CGIAR-AgWise/era-carob",
+    "repository": "https://github.com/CGIAR-Sustainable-Farming/era-carob",
     "reporting_lead": "Pete Steward",
     "lead_centre": "Alliance/Bioversity",
     "programme": "Sustainable Farming",
@@ -39,7 +39,7 @@
   },
   "sf003": {
     "status": "unpublished review candidate",
-    "repository": "https://github.com/CGIAR-AgWise/era-carob",
+    "repository": "https://github.com/CGIAR-Sustainable-Farming/era-carob",
     "reporting_lead": "Pete Steward",
     "lead_centre": "Alliance/Bioversity",
     "programme": "Sustainable Farming",
