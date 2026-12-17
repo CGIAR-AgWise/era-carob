@@ -1,10 +1,20 @@
 cff-version: 1.2.0
-message: "For review: cite the exact Git commit and the original source datasets. No version DOI has been published for this candidate. For SF-003 schema documentation, see docs/SF-003.md."
-title: "ERA × Carob data-to-model pipeline (SF-001)"
+message: "If you use this software, cite it as below. Cite the original ERA and Carob source datasets as well."
+title: "ERA × Carob data-to-model pipeline and schema documentation"
 type: software
+version: "0.1"
+license: MIT
 authors:
   - family-names: Ngakou
     given-names: Cedric
+    affiliation: "African Institute for Mathematical Sciences (AIMS) Cameroon"
   - family-names: Joshi
     given-names: Namita
+    affiliation: "Alliance of Bioversity International and CIAT"
+  - family-names: Bautista-Cespedes
+    given-names: Oscar Vicente
+    affiliation: "International Institute of Tropical Agriculture (IITA)"
+  - family-names: Steward
+    given-names: Peter
+    affiliation: "Alliance of Bioversity International and CIAT"
 repository-code: "https://github.com/CGIAR-Sustainable-Farming/era-carob"

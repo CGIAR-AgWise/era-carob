@@ -5,14 +5,15 @@
   "description": "<p>Code that merges field-trial observations from Evidence for Resilient Agriculture (ERA) and Carob into one agronomic dataset, attaches growing-season weather to each eligible observation, and validates the result. It includes the schema documentation for the merged dataset: field dictionary, units, source mappings, vocabulary decisions and date provenance.</p><p>Climate is extracted with the CGIAR Climate Data Toolkit: CHIRPS v3 daily rainfall and ERA5-Land daily temperature, summarised from planting to harvest. In this version, 9,096 of 9,097 eligible site-seasons are linked, covering 94,844 of 357,270 observations, with 11 weather indicators per observation.</p><p>CGIAR Sustainable Farming Science Program deliverables SF-001 (pipeline), SF-003 (schema documentation) and SF-007 (climate enrichment, a component of SF-001).</p><p>The MIT licence covers the code and documentation only. The observation data are not part of this archive; they are distributed separately and keep the terms of their original sources.</p>",
   "creators": [
     {
-      "name": "Ngakou, Cedric"
+      "name": "Ngakou, Cedric",
+      "affiliation": "African Institute for Mathematical Sciences (AIMS) Cameroon"
     },
     {
       "name": "Joshi, Namita",
       "affiliation": "Alliance of Bioversity International and CIAT"
     },
     {
-      "name": "Bautista, Oscar",
+      "name": "Bautista-Cespedes, Oscar Vicente",
       "affiliation": "International Institute of Tropical Agriculture (IITA)"
     },
     {
