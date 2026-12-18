@@ -1,0 +1,5 @@
+# Keep ERA source data out of release archives (and so out of the Zenodo
+# deposit, which archives the GitHub release zip). The build downloads the
+# pinned ERA bundle instead; see audit/inputs.json.
+ERA_data/*.RData export-ignore
+ERA_data/era_master_sheet.xlsx export-ignore
